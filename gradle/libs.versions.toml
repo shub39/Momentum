@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
 kotlinx-coroutines = "1.11.0"
 minSdk = "27"
 calendar = "2.10.1"
@@ -22,7 +22,7 @@ compose = "1.13.0"
 landscapist = "2.13.2"
 filekit = "0.17.1"
 annotation-jvm = "1.11.0"
-purchases = "11.4.3"
+purchases = "11.5.0"
 tasks-vision = "1.2.3"
 truth = "1.4.5"
 espresso-core = "3.7.0"
@@ -34,7 +34,7 @@ kotlinx-datetime = "0.8.0"
 ktfmt = "0.61"
 camera = "1.7.0"
 permissions = "0.37.3"
-posthog = "4.0.0"
+posthog = "4.1.0"
 
 [libraries]
 # Android
