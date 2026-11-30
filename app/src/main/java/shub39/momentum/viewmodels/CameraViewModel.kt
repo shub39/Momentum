@@ -35,11 +35,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.koin.core.annotation.KoinViewModel
-import shub39.momentum.core.data_classes.AnalyticsEvent
-import shub39.momentum.core.interfaces.AnalyticsWrapper
 
 @KoinViewModel
-class CameraViewModel(private val analytics: AnalyticsWrapper) : ViewModel() {
+class CameraViewModel : ViewModel() {
     private val _surfaceRequest = MutableStateFlow<SurfaceRequest?>(null)
     val surfaceRequest: StateFlow<SurfaceRequest?> = _surfaceRequest
 
@@ -90,10 +88,6 @@ class CameraViewModel(private val analytics: AnalyticsWrapper) : ViewModel() {
     }
 
     fun takePhoto(context: Context, onPhotoCaptured: (File) -> Unit) {
-        analytics.trackEvent(
-            AnalyticsEvent.CAMERA_PHOTO_TAKEN,
-            mapOf("is_front_camera" to (_cameraSelector.value == DEFAULT_FRONT_CAMERA)),
-        )
         val outputDirectory = context.cacheDir
         val photoFile =
             File(outputDirectory, "temp_image_${Clock.System.now().toEpochMilliseconds()}.jpg")

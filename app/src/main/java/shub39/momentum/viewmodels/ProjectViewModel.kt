@@ -27,7 +27,6 @@ import androidx.media3.exoplayer.ExoPlayer.Builder
 import androidx.media3.exoplayer.ExoPlayer.REPEAT_MODE_ALL
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.toAndroidUri
-import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +42,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.KoinViewModel
-import shub39.momentum.core.data_classes.AnalyticsEvent
 import shub39.momentum.core.data_classes.Day
 import shub39.momentum.core.data_classes.MontageConfig
 import shub39.momentum.core.data_classes.Project
@@ -51,7 +49,6 @@ import shub39.momentum.core.data_classes.toMontageConfig
 import shub39.momentum.core.data_classes.toMontageOptions
 import shub39.momentum.core.enums.VideoAction
 import shub39.momentum.core.interfaces.AlarmScheduler
-import shub39.momentum.core.interfaces.AnalyticsWrapper
 import shub39.momentum.core.interfaces.FaceDetector
 import shub39.momentum.core.interfaces.MontageMaker
 import shub39.momentum.core.interfaces.MontageState
@@ -73,7 +70,6 @@ class ProjectViewModel(
     private val scheduler: AlarmScheduler,
     private val imageHandler: ImageHandler,
     private val montageHandler: MontageHandler,
-    private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private val _exoPlayer = MutableStateFlow<ExoPlayer?>(null)
     val exoPlayer =
@@ -152,10 +148,6 @@ class ProjectViewModel(
 
             is OnDeleteProject ->
                 viewModelScope.launch {
-                    analytics.trackEvent(
-                        AnalyticsEvent.PROJECT_DELETED,
-                        mapOf("days_count" to state.value.days.size),
-                    )
                     repository.deleteProject(action.project)
                     scheduler.cancel(action.project)
                     selection.clearSelection()
@@ -163,20 +155,12 @@ class ProjectViewModel(
 
             is OnDeleteDay ->
                 viewModelScope.launch {
-                    analytics.trackEvent(AnalyticsEvent.DAY_DELETED)
                     imageHandler.deleteDayImage(action.day)
                     repository.deleteDay(action.day)
                 }
 
             is OnUpsertDay ->
                 viewModelScope.launch {
-                    analytics.trackEvent(
-                        AnalyticsEvent.DAY_ADDED,
-                        mapOf(
-                            "is_new_image" to action.isNewImage,
-                            "has_comment" to (action.day.comment?.isNotBlank() == true),
-                        ),
-                    )
                     if (action.isNewImage) {
                         val uri = PlatformFile(action.day.image).toAndroidUri()
                         val faceData = faceDetector.getFaceDataFromUri(uri)
@@ -194,7 +178,6 @@ class ProjectViewModel(
 
             is OnCreateMontage ->
                 viewModelScope.launch {
-                    val startTime = TimeSource.Monotonic.markNow()
                     val projectId = selection.selectedProjectId.value ?: return@launch
                     val options = state.value.montageConfig.toMontageOptions(projectId)
 
@@ -205,16 +188,6 @@ class ProjectViewModel(
                             days = action.days,
                         )
                     if (builtMontage != null) {
-                        analytics.trackEvent(
-                            AnalyticsEvent.MONTAGE_CREATED,
-                            mapOf(
-                                "days_count" to action.days.size,
-                                "time_taken_ms" to startTime.elapsedNow().inWholeMilliseconds,
-                                "fps" to state.value.montageConfig.framesPerSecond,
-                                "video_quality" to state.value.montageConfig.videoQuality.name,
-                                "is_cached" to true,
-                            ),
-                        )
                         _exoPlayer.value?.apply {
                             clearMediaItems()
                             setMediaItem(MediaItem.fromUri(builtMontage.toUri()))
@@ -241,18 +214,6 @@ class ProjectViewModel(
                                 Log.d("ProjectViewModel", "Montage state: $montageState")
 
                                 if (montageState is MontageState.Success) {
-                                    analytics.trackEvent(
-                                        AnalyticsEvent.MONTAGE_CREATED,
-                                        mapOf(
-                                            "days_count" to action.days.size,
-                                            "time_taken_ms" to
-                                                startTime.elapsedNow().inWholeMilliseconds,
-                                            "fps" to state.value.montageConfig.framesPerSecond,
-                                            "video_quality" to
-                                                state.value.montageConfig.videoQuality.name,
-                                            "is_cached" to false,
-                                        ),
-                                    )
                                     val file =
                                         montageHandler.copyMontageToFiles(
                                             montage = montageState.file,
@@ -316,13 +277,6 @@ class ProjectViewModel(
 
             is OnEditMontageConfig -> {
                 viewModelScope.launch {
-                    analytics.trackEvent(
-                        AnalyticsEvent.MONTAGE_CONFIG_UPDATED,
-                        mapOf(
-                            "fps" to action.config.framesPerSecond,
-                            "video_quality" to action.config.videoQuality.name,
-                        ),
-                    )
                     selection.selectedProjectId.value?.let { projectId ->
                         repository.upsertMontageOptions(action.config.toMontageOptions(projectId))
                     }
@@ -331,10 +285,6 @@ class ProjectViewModel(
 
             is OnUpdateReminder ->
                 viewModelScope.launch {
-                    analytics.trackEvent(
-                        AnalyticsEvent.REMINDER_UPDATED,
-                        mapOf("is_enabled" to (action.alarmData != null)),
-                    )
                     val newProject =
                         state.value.project?.copy(alarm = action.alarmData) ?: return@launch
 
@@ -357,11 +307,6 @@ class ProjectViewModel(
             OnStartFaceScan ->
                 viewModelScope.launch {
                     if (state.value.days.isEmpty()) return@launch
-
-                    analytics.trackEvent(
-                        AnalyticsEvent.FACE_SCAN_STARTED,
-                        mapOf("days_count" to state.value.days.size),
-                    )
 
                     ephemeral.update { it.copy(scanState = ScanState.Processing(0f)) }
                     val size = state.value.days.size

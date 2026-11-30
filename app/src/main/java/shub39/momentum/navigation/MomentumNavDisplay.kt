@@ -274,8 +274,6 @@ private fun EntryProviderScope<Routes>.settingsScreens(
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
-        LaunchedEffect(Unit) { viewModel.onAction(OnOpenSettings) }
-
         Root(
             onNavigateBack = { stack.removeLast() },
             onNavigateToLookAndFeel = { stack.add(Settings.LookAndFeel) },
@@ -307,8 +305,6 @@ private fun EntryProviderScope<Routes>.settingsScreens(
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
-        LaunchedEffect(Unit) { viewModel.onAction(OnOpenChangelog) }
-
         Changelog(changelog = state.changelog, onNavigateBack = { stack.removeLast() })
     }
 
@@ -326,8 +322,6 @@ private fun EntryProviderScope<Routes>.settingsScreens(
     entry<Settings.About>(metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()) {
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
-
-        LaunchedEffect(Unit) { viewModel.onAction(OnOpenAbout) }
 
         About(
             versionName = state.changelog.firstOrNull()?.version ?: "1.0.0",

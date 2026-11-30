@@ -34,7 +34,6 @@ kotlinx-datetime = "0.8.0"
 ktfmt = "0.61"
 camera = "1.7.0"
 permissions = "0.37.3"
-posthog = "4.1.0"
 
 [libraries]
 # Android
@@ -88,7 +87,6 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 materialKolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 colorpicker-compose = { module = "com.github.skydoves:colorpicker-compose", version.ref = "colorpicker" }
 calendar = { module = "com.kizitonwose.calendar:compose", version.ref = "calendar" }
-posthog = { module = "com.posthog:posthog-android", version.ref = "posthog" }
 
 [plugins]
 room = { id = "androidx.room3", version.ref = "room" }

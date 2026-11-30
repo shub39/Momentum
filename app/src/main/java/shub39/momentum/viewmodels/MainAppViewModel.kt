@@ -32,15 +32,12 @@ import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import shub39.momentum.app.MainAppState
 import shub39.momentum.billing.domain.BillingHandler
-import shub39.momentum.core.data_classes.AnalyticsEvent
-import shub39.momentum.core.interfaces.AnalyticsWrapper
 import shub39.momentum.core.interfaces.SettingsPrefs
 
 @KoinViewModel
 class MainAppViewModel(
     private val datastore: SettingsPrefs,
     private val billingHandler: BillingHandler,
-    private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private var observerJob: Job? = null
 
@@ -49,9 +46,8 @@ class MainAppViewModel(
         _state
             .asStateFlow()
             .onStart {
-                checkSubscription(firstLaunch = true)
+                checkSubscription()
                 observeData()
-                analytics.trackEvent(AnalyticsEvent.APP_OPENED)
             }
             .stateIn(
                 scope = viewModelScope,
@@ -59,22 +55,11 @@ class MainAppViewModel(
                 initialValue = MainAppState(),
             )
 
-    fun checkSubscription(firstLaunch: Boolean = false) {
+    fun checkSubscription() {
         viewModelScope.launch {
             _state.update { it.copy(isFoss = billingHandler.isFoss()) }
-
-            val result = billingHandler.isPlusUser()
-
-            if (!_state.value.isPlusUser && !firstLaunch && result) {
-                analytics.trackEvent(AnalyticsEvent.PAYWALL_PURCHASED)
-            }
-
-            _state.update { it.copy(isPlusUser = result) }
+            _state.update { it.copy(isPlusUser = billingHandler.isPlusUser()) }
         }
-    }
-
-    fun onOpenPaywall() {
-        analytics.trackEvent(AnalyticsEvent.PAYWALL_OPENED)
     }
 
     private fun observeData() {
