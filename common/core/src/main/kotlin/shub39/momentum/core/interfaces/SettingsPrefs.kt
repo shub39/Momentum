@@ -52,4 +52,8 @@ interface SettingsPrefs {
     fun getFontFlow(): Flow<Fonts>
 
     suspend fun updateFonts(font: Fonts)
+
+    fun getProgressiveBlurFlow(): Flow<Boolean>
+
+    suspend fun updateProgressiveBlur(pref: Boolean)
 }

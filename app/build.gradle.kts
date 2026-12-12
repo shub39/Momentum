@@ -14,24 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import java.util.Properties
-
-/*
- * Copyright (C) 2026  Shubham Gorai
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -42,8 +24,8 @@ plugins {
 }
 
 val appName = "Momentum"
-val appVersionCode = 1910
-val appVersionName = "1.9.1"
+val appVersionCode = 1920
+val appVersionName = "1.9.2"
 val appNameSpace = "shub39.momentum"
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
@@ -52,12 +34,12 @@ val abiCodes = mapOf("arm64-v8a" to 0, "armeabi-v7a" to -1, "x86_64" to -2, "x86
 
 android {
     namespace = appNameSpace
-    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    compileSdk { version = release(libs.versions.targetSdk.get().toInt()) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = appNameSpace
         minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = 37
+        targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = appVersionCode
         versionName = appVersionName
 
@@ -98,20 +80,6 @@ android {
 
     productFlavors {
         create("play") {
-            val localProperties = Properties()
-            val localFile = rootProject.file("local.properties")
-
-            if (localFile.exists()) localProperties.load(localFile.inputStream())
-
-            val postHogApiKey = localProperties.getProperty("POSTHOG_API_KEY") ?: ""
-            val postHogHost = localProperties.getProperty("POSTHOG_HOST") ?: ""
-
-            if (postHogHost.isBlank() || postHogApiKey.isBlank()) {
-                println("WARNING: POSTHOG_API_KEY and POSTHOG_HOST must be set in local.properties")
-            }
-            buildConfigField("String", "POSTHOG_API_KEY", "\"$postHogApiKey\"")
-            buildConfigField("String", "POSTHOG_HOST", "\"$postHogHost\"")
-
             dimension = "version"
             applicationIdSuffix = ".play"
             versionNameSuffix = "-play"
@@ -167,7 +135,7 @@ androidComponents {
                 output.filters
                     .find {
                         it.filterType ==
-                            com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+                                com.android.build.api.variant.FilterConfiguration.FilterType.ABI
                     }
                     ?.identifier
             val baseAbiCode = abiCodes[name]
@@ -193,7 +161,6 @@ dependencies {
 
     "playImplementation"(libs.purchases.ui)
     "playImplementation"(libs.purchases)
-    "playImplementation"(libs.posthog)
 
     implementation(libs.camera.core)
     implementation(libs.camera.camera2)

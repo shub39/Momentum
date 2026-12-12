@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.2
+- Miscellaneous UI updates and Fixes
+- Added progressive blur to more UI elements
+- Added a toggle for progressive blur in look and feel, Disabled by default below A17
+- Added swipe to view next/previous photos in Day info page
+
 ## 1.9.1
 - Miscellaneous UI updates and Fixes
 - Updated App Icon

@@ -26,12 +26,6 @@ sealed interface SettingsAction {
 
     data object OnExportData : SettingsAction
 
-    data object OnOpenSettings : SettingsAction
-
-    data object OnOpenAbout : SettingsAction
-
-    data object OnOpenChangelog : SettingsAction
-
     data class OnSeedColorChange(val color: Color) : SettingsAction
 
     data class OnThemeSwitch(val appTheme: AppTheme) : SettingsAction
@@ -43,4 +37,6 @@ sealed interface SettingsAction {
     data class OnMaterialThemeToggle(val pref: Boolean) : SettingsAction
 
     data class OnFontChange(val fonts: Fonts) : SettingsAction
+
+    data class OnProgressiveBlurToggle(val pref: Boolean) : SettingsAction
 }

@@ -27,6 +27,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import shub39.momentum.core.data_classes.defaultProgressiveBlurEnabled
 import shub39.momentum.core.enums.AppTheme
 import shub39.momentum.core.enums.Fonts
 import shub39.momentum.core.enums.PaletteStyle
@@ -41,6 +42,7 @@ class SettingsPrefsImpl(private val dataStore: DataStore<Preferences>) : Setting
             prefs.remove(amoledPref)
             prefs.remove(paletteStyle)
             prefs.remove(materialTheme)
+            prefs.remove(progressiveBlur)
         }
     }
 
@@ -52,6 +54,7 @@ class SettingsPrefsImpl(private val dataStore: DataStore<Preferences>) : Setting
         private val materialTheme = booleanPreferencesKey("material_theme")
         private val onboardingDone = booleanPreferencesKey("onboarding_done")
         private val selectedFont = stringPreferencesKey("font")
+        private val progressiveBlur = booleanPreferencesKey("progressive_blur")
     }
 
     override fun getAppThemePrefFlow(): Flow<AppTheme> =
@@ -114,5 +117,12 @@ class SettingsPrefsImpl(private val dataStore: DataStore<Preferences>) : Setting
 
     override suspend fun updateFonts(font: Fonts) {
         dataStore.edit { settings -> settings[selectedFont] = font.name }
+    }
+
+    override fun getProgressiveBlurFlow(): Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[progressiveBlur] ?: defaultProgressiveBlurEnabled() }
+
+    override suspend fun updateProgressiveBlur(pref: Boolean) {
+        dataStore.edit { settings -> settings[progressiveBlur] = pref }
     }
 }

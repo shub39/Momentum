@@ -34,9 +34,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingActionButton
@@ -47,16 +48,15 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -100,11 +100,64 @@ import shub39.momentum.core.enums.AppTheme
 import shub39.momentum.presentation.project.ProjectAction
 import shub39.momentum.presentation.project.ProjectState
 import shub39.momentum.presentation.project.ui.component.ImageSourcePicker
+import shub39.momentum.presentation.shared.ExpressiveTopBar
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
 
 @Composable
 fun DayInfo(
+    modifier: Modifier = Modifier,
+    selectedDate: Long,
+    state: ProjectState,
+    onAction: (ProjectAction) -> Unit,
+    onNavigateBack: () -> Unit,
+    onNavigateToCamera: (Long) -> Unit,
+) {
+    val today = remember { LocalDate.now().toEpochDay() }
+    val range =
+        remember(state.days, selectedDate, today) {
+            dayInfoDateRange(days = state.days, selectedDate = selectedDate, today = today)
+        }
+
+    val pagerState =
+        key(range.first, range.last) {
+            rememberPagerState(initialPage = (selectedDate - range.first).toInt()) {
+                (range.last - range.first).toInt() + 1
+            }
+        }
+
+    HorizontalPager(
+        state = pagerState,
+        modifier = modifier,
+        pageSpacing = 4.dp,
+        beyondViewportPageCount = 1,
+        key = { page -> range.first + page },
+    ) { page ->
+        val date = range.first + page
+
+        DayInfoPage(
+            selectedDate = date,
+            state = state,
+            onAction = onAction,
+            onNavigateBack = onNavigateBack,
+            onNavigateToCamera = { onNavigateToCamera(date) },
+        )
+    }
+}
+
+/**
+ * Days that can be swiped through in [DayInfo]: every date from the earliest recorded day (never
+ * later than [selectedDate]) up to [today], so a user can also land on an empty day and add a photo
+ * to it.
+ */
+internal fun dayInfoDateRange(days: List<Day>, selectedDate: Long, today: Long): LongRange {
+    val first = days.minOfOrNull { it.date }?.coerceAtMost(selectedDate) ?: selectedDate
+
+    return first..maxOf(today, selectedDate)
+}
+
+@Composable
+private fun DayInfoPage(
     modifier: Modifier = Modifier,
     selectedDate: Long,
     state: ProjectState,
@@ -195,7 +248,7 @@ private fun DayInfoContent(
     Scaffold(
         modifier = modifier,
         topBar = {
-            CenterAlignedTopAppBar(
+            ExpressiveTopBar(
                 title = {
                     Text(
                         text =
@@ -206,8 +259,6 @@ private fun DayInfoContent(
                         modifier = Modifier.basicMarquee(),
                     )
                 },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(scrolledContainerColor = colorScheme.surface),
                 navigationIcon = {
                     FilledTonalIconButton(onClick = onNavigateBack) {
                         Icon(
@@ -552,6 +603,32 @@ private fun Preview() {
             comment = "",
             onUpdateComment = {},
             onUpdateFavorite = {},
+        )
+    }
+}
+
+@Composable
+@Preview
+private fun DayInfoPagerPreview() {
+    MomentumTheme(theme = Theme(appTheme = AppTheme.DARK)) {
+        DayInfo(
+            selectedDate = LocalDate.now().toEpochDay(),
+            state =
+                ProjectState(
+                    days =
+                        (0..2).map {
+                            Day(
+                                projectId = 1,
+                                image = "",
+                                comment = null,
+                                date = LocalDate.now().minusDays(it.toLong()).toEpochDay(),
+                                isFavorite = false,
+                            )
+                        }
+                ),
+            onAction = {},
+            onNavigateBack = {},
+            onNavigateToCamera = {},
         )
     }
 }

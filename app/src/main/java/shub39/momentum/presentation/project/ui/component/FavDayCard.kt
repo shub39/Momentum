@@ -34,12 +34,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -54,6 +52,7 @@ import shub39.momentum.core.data_classes.Day
 import shub39.momentum.data.getPlaceholder
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
+import shub39.momentum.presentation.shared.photoEdgeBlur
 
 @Composable
 fun FavDayCard(
@@ -88,13 +87,7 @@ fun FavDayCard(
                     Modifier.clip(shape)
                         .height(150.dp)
                         .fillMaxWidth()
-                        .blur(
-                            blurRadiusSpec =
-                                BlurRadiusSpec.verticalGradient(
-                                    startRadius = 0.dp,
-                                    endRadius = 2.dp,
-                                )
-                        ),
+                        .photoEdgeBlur(endRadius = 2.dp),
             )
 
             Box(

@@ -1,6 +1,15 @@
 [
   {
-    "version": "1.9.0",
+    "version": "1.9.2",
+    "changes": [
+      "Miscellaneous UI updates and Fixes",
+      "Added progressive blur to more UI elements",
+      "Added a toggle for progressive blur in look and feel, Disabled by default below A17",
+      "Added swipe to view next/previous photos in Day info page"
+    ]
+  },
+  {
+    "version": "1.9.1",
     "changes": [
       "Miscellaneous UI updates and Fixes",
       "Updated App Icon",
@@ -59,13 +68,6 @@
       "Added Camera Option for adding Pictures in Days",
       "Montage Preferences are saved per project",
       "Miscellaneous UI Improvements"
-    ]
-  },
-  {
-    "version": "1.6.1",
-    "changes": [
-      "Miscellaneous Updates and Improvements",
-      "Notifications open App on click"
     ]
   }
 ]

@@ -14,10 +14,18 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package shub39.momentum.analytics
+package shub39.momentum.core.data_classes
 
-import android.content.Context
+import android.os.Build
+import androidx.annotation.ChecksSdkIntAtLeast
 
-class AnalyticsInitializer {
-    fun setup(context: Context) {}
-}
+/**
+ * Whether the progressive blurs of the app chrome and of the calendar photos are enabled before the
+ * user has touched the preference.
+ *
+ * The effect stays off on Android 16 (API 36) and lower, where it is expensive to render on
+ * anything but a flagship, and is enabled from Android 17 onwards.
+ */
+@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.CINNAMON_BUN)
+fun defaultProgressiveBlurEnabled(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN

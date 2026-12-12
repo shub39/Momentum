@@ -21,6 +21,16 @@ import shub39.momentum.core.enums.AppTheme
 import shub39.momentum.core.enums.Fonts
 import shub39.momentum.core.enums.PaletteStyle
 
+/**
+ * @property appTheme light, dark or follow the system.
+ * @property isAmoled pure black surfaces.
+ * @property paletteStyle MaterialKolor palette generated from [seedColor].
+ * @property isMaterialYou whether the wallpaper derived Material You scheme is used.
+ * @property seedColor seed of the generated palette.
+ * @property font the app typography.
+ * @property isProgressiveBlurEnabled whether the progressive blurs of the app chrome and of the
+ *   calendar photos are drawn. Defaults to the platform default.
+ */
 data class Theme(
     val appTheme: AppTheme = AppTheme.SYSTEM,
     val isAmoled: Boolean = false,
@@ -28,4 +38,5 @@ data class Theme(
     val isMaterialYou: Boolean = false,
     val seedColor: Color = Color.Blue,
     val font: Fonts = Fonts.FIGTREE,
+    val isProgressiveBlurEnabled: Boolean = defaultProgressiveBlurEnabled(),
 )
