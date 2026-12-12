@@ -14,22 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-/*
- * Copyright (C) 2026  Shubham Gorai
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -50,12 +34,12 @@ val abiCodes = mapOf("arm64-v8a" to 0, "armeabi-v7a" to -1, "x86_64" to -2, "x86
 
 android {
     namespace = appNameSpace
-    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    compileSdk { version = release(libs.versions.targetSdk.get().toInt()) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = appNameSpace
         minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = 37
+        targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = appVersionCode
         versionName = appVersionName
 
@@ -151,7 +135,7 @@ androidComponents {
                 output.filters
                     .find {
                         it.filterType ==
-                            com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+                                com.android.build.api.variant.FilterConfiguration.FilterType.ABI
                     }
                     ?.identifier
             val baseAbiCode = abiCodes[name]

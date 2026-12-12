@@ -1,7 +1,8 @@
 [versions]
 agp = "9.5.3"
 kotlinx-coroutines = "1.11.0"
-minSdk = "27"
+minSdk = "28"
+targetSdk = "37"
 calendar = "2.10.1"
 exifinterface = "1.4.2"
 media3-exoplayer = "1.11.1"
