@@ -187,7 +187,7 @@ private fun EntryProviderScope<Routes>.projectScreens(
             state = state,
             onAction = viewModel::onAction,
             onNavigateBack = { stack.removeLast() },
-            onNavigateToCamera = { stack.add(Project.Camera(it.selectedDate)) },
+            onNavigateToCamera = { date -> stack.add(Project.Camera(date)) },
         )
     }
 
