@@ -24,6 +24,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import com.materialkolor.rememberDynamicColorScheme
 import shub39.momentum.core.data_classes.Theme
@@ -59,10 +60,12 @@ fun MomentumTheme(theme: Theme = Theme(), content: @Composable () -> Unit) {
             else -> dynamicColorScheme
         }
 
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        typography = provideTypography(theme.font.toFontRes()),
-        content = content,
-    )
+    CompositionLocalProvider(LocalProgressiveBlurEnabled provides theme.isProgressiveBlurEnabled) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            typography = provideTypography(theme.font.toFontRes()),
+            content = content,
+        )
+    }
 }

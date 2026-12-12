@@ -43,11 +43,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,6 +72,8 @@ import shub39.momentum.presentation.shared.LazierDefaults.lazierEdgeBlur
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontEmphasis
 import shub39.momentum.presentation.shared.flexFontRounded
+import shub39.momentum.presentation.shared.photoBlur
+import shub39.momentum.presentation.shared.photoEdgeBlur
 
 @Composable
 fun ProjectCalendar(
@@ -181,7 +181,7 @@ fun ProjectCalendar(
                                             )
                                         },
                                         modifier =
-                                            Modifier.fillMaxSize().clip(CircleShape).blur(2.dp),
+                                            Modifier.fillMaxSize().clip(CircleShape).photoBlur(2.dp),
                                     )
 
                                     Box(
@@ -195,13 +195,7 @@ fun ProjectCalendar(
                                                         )
                                                 )
                                                 .clip(CircleShape)
-                                                .blur(
-                                                    blurRadiusSpec =
-                                                        BlurRadiusSpec.verticalGradient(
-                                                            startRadius = 0.dp,
-                                                            endRadius = 2.dp,
-                                                        )
-                                                )
+                                                .photoEdgeBlur(endRadius = 2.dp)
                                     )
                                 }
                             }

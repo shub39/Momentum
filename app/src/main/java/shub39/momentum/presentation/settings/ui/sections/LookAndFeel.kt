@@ -83,6 +83,7 @@ import shub39.momentum.presentation.shared.flexFontEmphasis
 import shub39.momentum.presentation.shared.leadingItemShape
 import shub39.momentum.presentation.shared.listItemColors
 import shub39.momentum.presentation.shared.middleItemShape
+import shub39.momentum.presentation.shared.progressiveBlurPossible
 import shub39.momentum.presentation.shared.rectListItemShapes
 import shub39.momentum.presentation.toDisplayString
 import shub39.momentum.presentation.toMPaletteStyle
@@ -175,6 +176,26 @@ fun LookAndFeel(
                                 },
                             )
                         }
+                    }
+
+                    // progressive blur toggle, only where the platform can draw it
+                    if (progressiveBlurPossible()) {
+                        ListItem(
+                            content = { Text(text = stringResource(R.string.progressive_blur)) },
+                            supportingContent = {
+                                Text(text = stringResource(R.string.progressive_blur_desc))
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.theme.isProgressiveBlurEnabled,
+                                    onCheckedChange = {
+                                        onAction(SettingsAction.OnProgressiveBlurToggle(it))
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(middleItemShape()),
+                        )
                     }
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

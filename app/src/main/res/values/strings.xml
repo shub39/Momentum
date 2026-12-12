@@ -22,6 +22,8 @@
     <string name="amoled_desc">best for OLED displays</string>
     <string name="material_theme">Use Material You</string>
     <string name="material_theme_desc">Extract colors from your wallpaper</string>
+    <string name="progressive_blur">Progressive blur</string>
+    <string name="progressive_blur_desc">Subtle blur added to UI elements</string>
     <string name="seed_color">Seed Color</string>
     <string name="seed_color_desc">Select seed color for App theme</string>
     <string name="palette_style">Palette style</string>

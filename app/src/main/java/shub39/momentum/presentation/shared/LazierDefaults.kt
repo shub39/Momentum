@@ -16,8 +16,6 @@
  */
 package shub39.momentum.presentation.shared
 
-import android.os.Build
-import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -104,19 +102,16 @@ object LazierDefaults {
 
     /**
      * Progressive blur that fades the scrolling content out at the requested edges. Returns null
-     * when no blur is requested or when the platform cannot render progressive blur.
+     * when no blur is requested, when the platform cannot render progressive blur or when the user
+     * turned it off in the Look and Feel settings.
      */
     @Composable
     fun edgeBlurSpec(edges: LazierBlur): BlurRadiusSpec? {
         if (edges == LazierBlur.None || !progressiveBlurPossible()) return null
+        if (!LocalProgressiveBlurEnabled.current) return null
 
         return BlurRadiusSpec.verticalGradient(
             listOf(BlurStop(0f, EdgeBlur), BlurStop(0.15f, 0.dp), BlurStop(1f, 0.dp))
         )
     }
 }
-
-/** Spatially varying blur radii need Android 13 and above. */
-@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
-private fun progressiveBlurPossible(): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
