@@ -49,24 +49,18 @@ android {
     buildTypes {
         release {
             resValue("string", "app_name", appName)
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
         }
 
         create("beta") {
             resValue("string", "app_name", "$appName Beta")
             applicationIdSuffix = ".beta"
             versionNameSuffix = "-beta$gitHash"
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
         }
 
         debug {
@@ -135,7 +129,7 @@ androidComponents {
                 output.filters
                     .find {
                         it.filterType ==
-                                com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+                            com.android.build.api.variant.FilterConfiguration.FilterType.ABI
                     }
                     ?.identifier
             val baseAbiCode = abiCodes[name]
