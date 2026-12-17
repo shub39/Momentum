@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.3
+- Miscellaneous Performance Fixes
+
 ## 1.9.2
 - Miscellaneous UI updates and Fixes
 - Added progressive blur to more UI elements
