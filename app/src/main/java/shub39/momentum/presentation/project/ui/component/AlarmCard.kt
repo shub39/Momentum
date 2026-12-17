@@ -64,6 +64,9 @@ import shub39.momentum.presentation.shared.ExpressiveSwitch
 import shub39.momentum.presentation.shared.GritTimePicker
 import shub39.momentum.presentation.shared.MomentumTheme
 
+private val ShortTimeFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AlarmCard(
@@ -100,11 +103,7 @@ fun AlarmCard(
                         text =
                             stringResource(R.string.everyday_at) +
                                 " ${
-                            LocalTime.ofSecondOfDay(it.time).format(
-                                DateTimeFormatter.ofLocalizedTime(
-                                    FormatStyle.SHORT
-                                )
-                            )
+                            LocalTime.ofSecondOfDay(it.time).format(ShortTimeFormatter)
                         }",
                         style = MaterialTheme.typography.labelSmall,
                     )

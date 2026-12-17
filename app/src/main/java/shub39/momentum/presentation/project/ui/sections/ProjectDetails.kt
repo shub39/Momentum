@@ -301,7 +301,11 @@ fun ProjectDetails(
                     }
 
                     val favoriteDays = state.days.filter { it.isFavorite }
-                    itemsIndexed(favoriteDays, key = { _, it -> it.id }) { index, day ->
+                    itemsIndexed(
+                        items = favoriteDays,
+                        key = { _, it -> it.id },
+                        contentType = { _, _ -> "favoriteDay" },
+                    ) { index, day ->
                         val shape =
                             when {
                                 favoriteDays.size == 1 -> RoundedCornerShape(32.dp)

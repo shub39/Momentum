@@ -63,7 +63,7 @@ import shub39.momentum.core.data_classes.Day
 import shub39.momentum.core.data_classes.Project
 import shub39.momentum.core.data_classes.Theme
 import shub39.momentum.core.enums.AppTheme
-import shub39.momentum.data.getPlaceholder
+import shub39.momentum.data.placeholderPainter
 import shub39.momentum.presentation.project.ProjectState
 import shub39.momentum.presentation.shared.ExpressiveTopBar
 import shub39.momentum.presentation.shared.LazierBlur
@@ -74,6 +74,10 @@ import shub39.momentum.presentation.shared.flexFontEmphasis
 import shub39.momentum.presentation.shared.flexFontRounded
 import shub39.momentum.presentation.shared.photoBlur
 import shub39.momentum.presentation.shared.photoEdgeBlur
+import shub39.momentum.presentation.shared.rememberPhotoBlurRadius
+import shub39.momentum.presentation.shared.rememberPhotoEdgeBlurSpec
+
+private val MonthYearFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM yyyy")
 
 @Composable
 fun ProjectCalendar(
@@ -106,15 +110,30 @@ fun ProjectCalendar(
             )
         }
     ) { padding ->
-        val today = LocalDate.now()
+        val today = remember { LocalDate.now() }
+        // Index the days once per data change instead of scanning the whole list for every
+        // calendar cell and every month header.
+        val daysByDate = remember(state.days) { state.days.associateBy(Day::date) }
+        val monthsWithDays =
+            remember(state.days) {
+                state.days.mapTo(HashSet()) { LocalDate.ofEpochDay(it.date).yearMonth }
+            }
+        // Resolved once for the whole grid instead of once per month-date cell.
+        val photoBlurRadius = rememberPhotoBlurRadius(2.dp)
+        val edgeBlurSpec = rememberPhotoEdgeBlurSpec(2.dp)
+        val fadeColor = colorScheme.secondaryContainer
+        val photoFade =
+            remember(fadeColor) {
+                Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor)
+            }
+
         VerticalCalendar(
             reverseLayout = true,
             state = calendarState,
             contentPadding = LazierDefaults.contentPaddingWith(padding),
             modifier = Modifier.fillMaxWidth().lazierEdgeBlur(LazierBlur.Top),
             monthHeader = { month ->
-                val days =
-                    state.days.count { LocalDate.ofEpochDay(it.date).yearMonth == month.yearMonth }
+                val days = monthsWithDays.count { it == month.yearMonth }
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -122,7 +141,7 @@ fun ProjectCalendar(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
                 ) {
                     Text(
-                        text = month.yearMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
+                        text = month.yearMonth.format(MonthYearFormatter),
                         style =
                             MaterialTheme.typography.headlineSmall.copy(
                                 fontFamily = flexFontEmphasis()
@@ -162,43 +181,37 @@ fun ProjectCalendar(
                                 },
                         contentAlignment = Alignment.BottomCenter,
                     ) {
-                        state.days
-                            .find { it.date == day.date.toEpochDay() }
-                            ?.let { foundDay ->
-                                Box {
-                                    CoilImage(
-                                        previewPlaceholder = getPlaceholder(),
-                                        imageModel = { foundDay.image },
-                                        failure = {
-                                            Box(
-                                                modifier =
-                                                    Modifier.matchParentSize()
-                                                        .border(
-                                                            width = 2.dp,
-                                                            color = colorScheme.error,
-                                                            shape = CircleShape,
-                                                        )
-                                            )
-                                        },
-                                        modifier =
-                                            Modifier.fillMaxSize().clip(CircleShape).photoBlur(2.dp),
-                                    )
+                        daysByDate[day.date.toEpochDay()]?.let { foundDay ->
+                            Box {
+                                CoilImage(
+                                    previewPlaceholder = placeholderPainter,
+                                    imageModel = { foundDay.image },
+                                    failure = {
+                                        Box(
+                                            modifier =
+                                                Modifier.matchParentSize()
+                                                    .border(
+                                                        width = 2.dp,
+                                                        color = colorScheme.error,
+                                                        shape = CircleShape,
+                                                    )
+                                        )
+                                    },
+                                    modifier =
+                                        Modifier.fillMaxSize()
+                                            .clip(CircleShape)
+                                            .photoBlur(photoBlurRadius),
+                                )
 
-                                    Box(
-                                        modifier =
-                                            Modifier.fillMaxSize()
-                                                .background(
-                                                    brush =
-                                                        Brush.verticalGradient(
-                                                            0f to Color.Transparent,
-                                                            1f to colorScheme.secondaryContainer,
-                                                        )
-                                                )
-                                                .clip(CircleShape)
-                                                .photoEdgeBlur(endRadius = 2.dp)
-                                    )
-                                }
+                                Box(
+                                    modifier =
+                                        Modifier.fillMaxSize()
+                                            .background(brush = photoFade)
+                                            .clip(CircleShape)
+                                            .photoEdgeBlur(edgeBlurSpec)
+                                )
                             }
+                        }
                             ?: Box(
                                 modifier =
                                     Modifier.fillMaxSize()

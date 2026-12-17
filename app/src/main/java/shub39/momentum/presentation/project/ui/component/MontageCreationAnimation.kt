@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -50,11 +51,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.delay
@@ -69,7 +70,9 @@ import shub39.momentum.presentation.shared.flexFontRounded
 fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
     val infiniteTransition = rememberInfiniteTransition(label = "transfer")
 
-    val travelProgress by
+    // Hold the animated value as a State: every read below happens inside a Layout/Draw lambda,
+    // so the animation no longer recomposes this subtree on every frame.
+    val travelProgress =
         infiniteTransition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
@@ -81,17 +84,26 @@ fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
             label = "travel",
         )
 
+    // The pulse targets only change when the threshold is crossed, so these derived states
+    // invalidate composition twice per cycle instead of once per frame.
+    val sourcePulseTarget = remember {
+        derivedStateOf { if (travelProgress.value < 0.2f) 1.15f else 1f }
+    }
+    val targetPulseTarget = remember {
+        derivedStateOf { if (travelProgress.value > 0.8f) 1.15f else 1f }
+    }
+
     // 🔥 Pulse triggers
     val sourcePulse by
         animateFloatAsState(
-            targetValue = if (travelProgress < 0.2f) 1.15f else 1f,
+            targetValue = sourcePulseTarget.value,
             animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "sourcePulse",
         )
 
     val targetPulse by
         animateFloatAsState(
-            targetValue = if (travelProgress > 0.8f) 1.15f else 1f,
+            targetValue = targetPulseTarget.value,
             animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "targetPulse",
         )
@@ -102,29 +114,33 @@ fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
         modifier = modifier.padding(horizontal = 32.dp),
     ) {
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val startX = -120f
-            val endX = 120f
-            // 🚀 Moving element using lerp
-            val xOffset = lerp(startX, endX, travelProgress)
-
-            val alpha =
-                when {
-                    travelProgress < 0.1f -> lerp(0f, 1f, travelProgress / 0.1f)
-                    travelProgress > 0.9f -> lerp(1f, 0f, (travelProgress - 0.9f) / 0.1f)
-                    else -> 1f
-                }
-
-            val scale =
-                when {
-                    travelProgress < 0.2f -> lerp(0.6f, 1f, travelProgress / 0.2f)
-                    travelProgress > 0.8f -> lerp(1f, 0.6f, (travelProgress - 0.8f) / 0.2f)
-                    else -> 1f
-                }
-
+            // 🚀 Moving element: the offset is resolved in the Layout phase, scale and alpha in
+            // the Draw phase, so neither phase change touches Composition.
             Box(
                 modifier =
-                    Modifier.offset(x = xOffset.dp)
+                    Modifier.offset {
+                            IntOffset(
+                                x = lerp(-120f, 120f, travelProgress.value).dp.roundToPx(),
+                                y = 0,
+                            )
+                        }
                         .graphicsLayer {
+                            val p = travelProgress.value
+
+                            val scale =
+                                when {
+                                    p < 0.2f -> lerp(0.6f, 1f, p / 0.2f)
+                                    p > 0.8f -> lerp(1f, 0.6f, (p - 0.8f) / 0.2f)
+                                    else -> 1f
+                                }
+
+                            val alpha =
+                                when {
+                                    p < 0.1f -> lerp(0f, 1f, p / 0.1f)
+                                    p > 0.9f -> lerp(1f, 0f, (p - 0.9f) / 0.1f)
+                                    else -> 1f
+                                }
+
                             this.scaleX = scale
                             this.scaleY = scale
                             this.alpha = alpha
@@ -152,7 +168,11 @@ fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
                 // ⬅️ SOURCE
                 Box(
                     modifier =
-                        Modifier.scale(sourcePulse)
+                        Modifier.graphicsLayer {
+                                val s = sourcePulse
+                                scaleX = s
+                                scaleY = s
+                            }
                             .size(100.dp)
                             .clip(MaterialShapes.Cookie12Sided.toShape())
                             .background(MaterialTheme.colorScheme.secondaryContainer),
@@ -169,7 +189,11 @@ fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
                 // ➡️ TARGET
                 Box(
                     modifier =
-                        Modifier.scale(targetPulse)
+                        Modifier.graphicsLayer {
+                                val s = targetPulse
+                                scaleX = s
+                                scaleY = s
+                            }
                             .size(120.dp)
                             .clip(MaterialShapes.SoftBurst.toShape())
                             .background(MaterialTheme.colorScheme.primaryContainer),

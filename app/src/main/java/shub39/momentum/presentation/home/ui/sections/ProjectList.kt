@@ -128,9 +128,11 @@ fun ProjectList(
                 contentPadding = padding,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                itemsIndexed(state.projects, key = { _, it -> it.project.id }) {
-                    index,
-                    projectListData ->
+                itemsIndexed(
+                    items = state.projects,
+                    key = { _, it -> it.project.id },
+                    contentType = { _, _ -> "project" },
+                ) { index, projectListData ->
                     val shape =
                         when {
                             state.projects.size == 1 -> RoundedCornerShape(32.dp)

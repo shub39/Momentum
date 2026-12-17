@@ -171,7 +171,6 @@ fun MontageEditSheet(
                         },
                         valueRange = 1f..10f,
                         steps = 8,
-                        valueToShow = state.montageConfig.framesPerImage.toString(),
                         modifier = Modifier.padding(16.dp),
                     )
                 }
@@ -192,7 +191,6 @@ fun MontageEditSheet(
                         },
                         valueRange = 1f..10f,
                         steps = 8,
-                        valueToShow = state.montageConfig.framesPerSecond.roundToInt().toString(),
                         modifier = Modifier.padding(16.dp),
                     )
                 }
@@ -227,6 +225,21 @@ fun MontageEditSheet(
                         }
 
                         AnimatedVisibility(visible = state.montageConfig.showDate) {
+                            // One formatter per style, built once instead of compiling a formatter
+                            // for every option on every recomposition.
+                            val dateFormatters = remember {
+                                DateStyle.entries.associateWith { style ->
+                                    DateTimeFormatter.ofLocalizedDate(style.toFormatStyle())
+                                }
+                            }
+                            val today = remember { LocalDate.now() }
+                            val dateLabels =
+                                remember(today, dateFormatters) {
+                                    DateStyle.entries.associateWith { style ->
+                                        today.format(dateFormatters.getValue(style))
+                                    }
+                                }
+
                             ListSelect(
                                 title = null,
                                 modifier = Modifier.padding(top = 8.dp),
@@ -239,16 +252,8 @@ fun MontageEditSheet(
                                         )
                                     )
                                 },
-                                labelProvider = {
-                                    Text(
-                                        text =
-                                            LocalDate.now()
-                                                .format(
-                                                    DateTimeFormatter.ofLocalizedDate(
-                                                        it.toFormatStyle()
-                                                    )
-                                                )
-                                    )
+                                labelProvider = { dateStyle ->
+                                    Text(text = dateLabels.getValue(dateStyle))
                                 },
                             )
                         }

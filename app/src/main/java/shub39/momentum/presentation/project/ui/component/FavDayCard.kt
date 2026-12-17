@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,10 +50,14 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import shub39.momentum.R
 import shub39.momentum.core.data_classes.Day
-import shub39.momentum.data.getPlaceholder
+import shub39.momentum.data.placeholderPainter
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
 import shub39.momentum.presentation.shared.photoEdgeBlur
+import shub39.momentum.presentation.shared.rememberPhotoEdgeBlurSpec
+
+private val LongDateFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
 
 @Composable
 fun FavDayCard(
@@ -61,6 +66,13 @@ fun FavDayCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(16.dp),
 ) {
+    val edgeBlurSpec = rememberPhotoEdgeBlurSpec(2.dp)
+    val fadeColor = colorScheme.tertiaryContainer
+    val photoFade =
+        remember(fadeColor) {
+            Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor)
+        }
+
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -82,25 +94,15 @@ fun FavDayCard(
                         modifier = Modifier.align(Alignment.Center).size(70.dp),
                     )
                 },
-                previewPlaceholder = getPlaceholder(),
+                previewPlaceholder = placeholderPainter,
                 modifier =
                     Modifier.clip(shape)
                         .height(150.dp)
                         .fillMaxWidth()
-                        .photoEdgeBlur(endRadius = 2.dp),
+                        .photoEdgeBlur(edgeBlurSpec),
             )
 
-            Box(
-                modifier =
-                    Modifier.matchParentSize()
-                        .background(
-                            brush =
-                                Brush.verticalGradient(
-                                    0f to Color.Transparent,
-                                    1f to colorScheme.tertiaryContainer,
-                                )
-                        )
-            )
+            Box(modifier = Modifier.matchParentSize().background(brush = photoFade))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -112,8 +114,9 @@ fun FavDayCard(
                 ) {
                     Text(
                         text =
-                            LocalDate.ofEpochDay(day.date)
-                                .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)),
+                            remember(day.date) {
+                                LocalDate.ofEpochDay(day.date).format(LongDateFormatter)
+                            },
                         style =
                             MaterialTheme.typography.titleLarge.copy(
                                 fontFamily = flexFontRounded()
