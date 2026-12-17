@@ -69,9 +69,7 @@ fun FavDayCard(
     val edgeBlurSpec = rememberPhotoEdgeBlurSpec(2.dp)
     val fadeColor = colorScheme.tertiaryContainer
     val photoFade =
-        remember(fadeColor) {
-            Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor)
-        }
+        remember(fadeColor) { Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor) }
 
     Card(
         onClick = onClick,
@@ -96,10 +94,7 @@ fun FavDayCard(
                 },
                 previewPlaceholder = placeholderPainter,
                 modifier =
-                    Modifier.clip(shape)
-                        .height(150.dp)
-                        .fillMaxWidth()
-                        .photoEdgeBlur(edgeBlurSpec),
+                    Modifier.clip(shape).height(150.dp).fillMaxWidth().photoEdgeBlur(edgeBlurSpec),
             )
 
             Box(modifier = Modifier.matchParentSize().background(brush = photoFade))

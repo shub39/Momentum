@@ -55,6 +55,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -344,7 +345,7 @@ private fun DayInfoContent(
         floatingActionButtonPosition = FabPosition.Center,
     ) { padding ->
         Column(
-            modifier = modifier.padding(padding).fillMaxSize(),
+            modifier = Modifier.padding(padding).fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -356,6 +357,10 @@ private fun DayInfoContent(
                         animationSpec = tween(durationMillis = 500),
                         label = "faceZoom",
                     )
+
+                // Invalidates composition only when the overlay actually appears, instead of on
+                // every frame of the 500 ms animation.
+                val showFaceOverlay by remember { computedStateOf { zoomProgress > 0.01f } }
 
                 // Original image, decoded off the main thread. Decoding in a `remember` block ran
                 // on the composition thread and blocked the frame for a whole photo.
@@ -454,7 +459,7 @@ private fun DayInfoContent(
                                     )
 
                                     // Draw bounding box
-                                    if (zoomProgress > 0.01f) {
+                                    if (showFaceOverlay) {
                                         val faceData = day?.faceData!!
 
                                         Canvas(modifier = Modifier.matchParentSize()) {

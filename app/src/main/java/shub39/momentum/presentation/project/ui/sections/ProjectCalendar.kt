@@ -123,9 +123,7 @@ fun ProjectCalendar(
         val edgeBlurSpec = rememberPhotoEdgeBlurSpec(2.dp)
         val fadeColor = colorScheme.secondaryContainer
         val photoFade =
-            remember(fadeColor) {
-                Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor)
-            }
+            remember(fadeColor) { Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor) }
 
         VerticalCalendar(
             reverseLayout = true,

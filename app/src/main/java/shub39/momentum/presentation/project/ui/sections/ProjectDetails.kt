@@ -186,7 +186,8 @@ fun ProjectDetails(
             },
             floatingActionButtonPosition = FabPosition.Center,
         ) { paddingValues ->
-            val today = LocalDate.now()
+            val today = remember { LocalDate.now() }
+            val favoriteDays = remember(state.days) { state.days.filter { it.isFavorite } }
             val weekState =
                 rememberWeekCalendarState(
                     startDate = today.minusYears(1),
@@ -236,7 +237,7 @@ fun ProjectDetails(
                 }
 
                 // favorite days
-                if (state.days.none { it.isFavorite }) {
+                if (favoriteDays.isEmpty()) {
                     item {
                         Column(
                             modifier =
@@ -300,7 +301,6 @@ fun ProjectDetails(
                         }
                     }
 
-                    val favoriteDays = state.days.filter { it.isFavorite }
                     itemsIndexed(
                         items = favoriteDays,
                         key = { _, it -> it.id },

@@ -19,6 +19,7 @@ package shub39.momentum.presentation.shared
 import android.os.Build
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -40,19 +41,35 @@ val LocalProgressiveBlurEnabled = staticCompositionLocalOf { defaultProgressiveB
 
 /**
  * Vertical progressive blur that softens the bottom of a photo, transparent at the top and
- * [endRadius] strong at the bottom. A no-op when the user turned the blur off or when the platform
- * cannot render it, which is what keeps the calendar cheap on slower devices.
+ * [endRadius] strong at the bottom.
+ *
+ * Resolve this **once** in the parent of a lazy layout and apply the returned modifier inside the
+ * items. A composable modifier factory is never skipped and re-reads [LocalProgressiveBlurEnabled]
+ * at every call site, which made every blurred calendar cell pay a CompositionLocal lookup and a
+ * spec allocation on each recomposition.
+ *
+ * Returns `null` when the user turned the blur off or the platform cannot render it.
  */
 @Composable
-fun Modifier.photoEdgeBlur(endRadius: Dp): Modifier {
-    if (!progressiveBlurPossible() || !LocalProgressiveBlurEnabled.current) return this
+fun rememberPhotoEdgeBlurSpec(endRadius: Dp): BlurRadiusSpec? {
+    if (!progressiveBlurPossible() || !LocalProgressiveBlurEnabled.current) return null
 
-    return blur(
-        blurRadiusSpec = BlurRadiusSpec.verticalGradient(startRadius = 0.dp, endRadius = endRadius)
-    )
+    return remember(endRadius) {
+        BlurRadiusSpec.verticalGradient(startRadius = 0.dp, endRadius = endRadius)
+    }
 }
 
-/** Uniform blurs of a photo are drawn, unless the user turned the progressive blurs off. */
+/** Resolves the uniform photo blur radius once; `null` when the blur is disabled. */
 @Composable
-fun Modifier.photoBlur(radius: Dp): Modifier =
-    if (LocalProgressiveBlurEnabled.current) this.blur(radius) else this
+fun rememberPhotoBlurRadius(radius: Dp): Dp? =
+    if (LocalProgressiveBlurEnabled.current) radius else null
+
+/**
+ * Applies a pre-resolved progressive edge blur. [Modifier.blur] already installs its own render
+ * effect node, so this adds no node of its own to the layout tree.
+ */
+fun Modifier.photoEdgeBlur(spec: BlurRadiusSpec?): Modifier =
+    if (spec == null) this else blur(blurRadiusSpec = spec)
+
+/** Applies a pre-resolved uniform photo blur. A no-op when [radius] is `null`. */
+fun Modifier.photoBlur(radius: Dp?): Modifier = if (radius == null) this else blur(radius)

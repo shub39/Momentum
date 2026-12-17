@@ -98,9 +98,7 @@ fun WeeklyHorizontalCalendar(
         val edgeBlurSpec = rememberPhotoEdgeBlurSpec(4.dp)
         val fadeColor = colorScheme.secondaryContainer
         val photoFade =
-            remember(fadeColor) {
-                Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor)
-            }
+            remember(fadeColor) { Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor) }
         WeekCalendar(
             state = weekState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),

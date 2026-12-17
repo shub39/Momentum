@@ -32,11 +32,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import shub39.momentum.R
 
@@ -53,7 +54,7 @@ fun AutoAnimation() {
             targetValue = 0f,
             animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
         )
-        delay(200)
+        delay(200.milliseconds)
         notifScale.animateTo(
             targetValue = 1f,
             animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
@@ -75,7 +76,11 @@ fun AutoAnimation() {
             painter = painterResource(R.drawable.check_circle),
             contentDescription = "Notification",
             modifier =
-                Modifier.size(notificationSize).align(Alignment.TopEnd).scale(notifScale.value),
+                Modifier.size(notificationSize).align(Alignment.TopEnd).graphicsLayer {
+                    val s = notifScale.value
+                    scaleX = s
+                    scaleY = s
+                },
             tint = MaterialTheme.colorScheme.error,
         )
     }
