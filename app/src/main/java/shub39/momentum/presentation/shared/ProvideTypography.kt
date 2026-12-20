@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -29,24 +30,31 @@ import shub39.momentum.core.R
 
 val TYPOGRAPHY = Typography()
 
+/**
+ * Flex fonts are cached per call site. These are used by top bars that recompose while the content
+ * scrolls, and a fresh [FontFamily] instance forced every dependent `Text` to re-run its text
+ * layout, so the allocation and the identity both matter here.
+ */
 @OptIn(ExperimentalTextApi::class)
 @Composable
 fun flexFontEmphasis(slant: Float = 0f): FontFamily =
-    FontFamily(
-        Font(
-            resId = R.font.google_sans_flex,
-            variationSettings =
-                FontVariation.Settings(
-                    FontVariation.weight(1000),
-                    FontVariation.slant(slant),
-                    FontVariation.width(120f),
-                ),
+    remember(slant) {
+        FontFamily(
+            Font(
+                resId = R.font.google_sans_flex,
+                variationSettings =
+                    FontVariation.Settings(
+                        FontVariation.weight(1000),
+                        FontVariation.slant(slant),
+                        FontVariation.width(120f),
+                    ),
+            )
         )
-    )
+    }
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
-fun flexFontRounded(): FontFamily =
+fun flexFontRounded(): FontFamily = remember {
     FontFamily(
         Font(
             resId = R.font.google_sans_flex,
@@ -57,29 +65,35 @@ fun flexFontRounded(): FontFamily =
                 ),
         )
     )
-
-@Composable
-fun provideTypography(font: Int? = R.font.poppins): Typography {
-    val selectedFont = font?.let { FontFamily(Font(font)) } ?: FontFamily.Default
-
-    return Typography(
-        displayLarge = TYPOGRAPHY.displayLarge.copy(fontFamily = selectedFont),
-        displayMedium = TYPOGRAPHY.displayMedium.copy(fontFamily = selectedFont),
-        displaySmall = TYPOGRAPHY.displaySmall.copy(fontFamily = selectedFont),
-        headlineLarge = TYPOGRAPHY.headlineLarge.copy(fontFamily = selectedFont),
-        headlineMedium = TYPOGRAPHY.headlineMedium.copy(fontFamily = selectedFont),
-        headlineSmall = TYPOGRAPHY.headlineSmall.copy(fontFamily = selectedFont),
-        titleLarge = TYPOGRAPHY.titleLarge.copy(fontFamily = selectedFont),
-        titleMedium = TYPOGRAPHY.titleMedium.copy(fontFamily = selectedFont),
-        titleSmall = TYPOGRAPHY.titleSmall.copy(fontFamily = selectedFont),
-        bodyLarge = TYPOGRAPHY.bodyLarge.copy(fontFamily = selectedFont),
-        bodyMedium = TYPOGRAPHY.bodyMedium.copy(fontFamily = selectedFont),
-        bodySmall = TYPOGRAPHY.bodySmall.copy(fontFamily = selectedFont),
-        labelLarge = TYPOGRAPHY.labelLarge.copy(fontFamily = selectedFont),
-        labelMedium = TYPOGRAPHY.labelMedium.copy(fontFamily = selectedFont),
-        labelSmall = TYPOGRAPHY.labelSmall.copy(fontFamily = selectedFont),
-    )
 }
+
+/**
+ * The app [Typography]. Remembered on the font resource: rebuilding it on every recomposition of
+ * `MomentumTheme` replaced the `LocalTypography` value and invalidated every `Text` in the app.
+ */
+@Composable
+fun provideTypography(font: Int? = R.font.poppins): Typography =
+    remember(font) {
+        val selectedFont = font?.let { FontFamily(Font(it)) } ?: FontFamily.Default
+
+        Typography(
+            displayLarge = TYPOGRAPHY.displayLarge.copy(fontFamily = selectedFont),
+            displayMedium = TYPOGRAPHY.displayMedium.copy(fontFamily = selectedFont),
+            displaySmall = TYPOGRAPHY.displaySmall.copy(fontFamily = selectedFont),
+            headlineLarge = TYPOGRAPHY.headlineLarge.copy(fontFamily = selectedFont),
+            headlineMedium = TYPOGRAPHY.headlineMedium.copy(fontFamily = selectedFont),
+            headlineSmall = TYPOGRAPHY.headlineSmall.copy(fontFamily = selectedFont),
+            titleLarge = TYPOGRAPHY.titleLarge.copy(fontFamily = selectedFont),
+            titleMedium = TYPOGRAPHY.titleMedium.copy(fontFamily = selectedFont),
+            titleSmall = TYPOGRAPHY.titleSmall.copy(fontFamily = selectedFont),
+            bodyLarge = TYPOGRAPHY.bodyLarge.copy(fontFamily = selectedFont),
+            bodyMedium = TYPOGRAPHY.bodyMedium.copy(fontFamily = selectedFont),
+            bodySmall = TYPOGRAPHY.bodySmall.copy(fontFamily = selectedFont),
+            labelLarge = TYPOGRAPHY.labelLarge.copy(fontFamily = selectedFont),
+            labelMedium = TYPOGRAPHY.labelMedium.copy(fontFamily = selectedFont),
+            labelSmall = TYPOGRAPHY.labelSmall.copy(fontFamily = selectedFont),
+        )
+    }
 
 @Preview(showBackground = true, backgroundColor = 0xFFFFFF)
 @Composable

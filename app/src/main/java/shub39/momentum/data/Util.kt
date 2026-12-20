@@ -23,11 +23,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Bitmap.createBitmap
-import android.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
@@ -70,13 +67,11 @@ fun reminderNotification(context: Context, project: Project) {
     }
 }
 
-fun getPlaceholder(): Painter {
-    return BitmapPainter(
-        createBitmap(1, 1, Bitmap.Config.ARGB_8888)
-            .apply { eraseColor(Color.GREEN) }
-            .asImageBitmap()
-    )
-}
+/**
+ * Single shared placeholder painter. Allocating a 1x1 bitmap per call created native memory churn
+ * and returned a new instance on every recomposition of every photo cell.
+ */
+val placeholderPainter: Painter = ColorPainter(Color(0xFF00FF00))
 
 fun createNotificationChannel(context: Context) {
     val name = "Momentum"

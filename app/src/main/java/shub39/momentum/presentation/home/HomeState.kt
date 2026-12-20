@@ -16,7 +16,12 @@
  */
 package shub39.momentum.presentation.home
 
-import androidx.compose.runtime.Immutable
 import shub39.momentum.core.data_classes.ProjectListData
 
-@Immutable data class HomeState(val projects: List<ProjectListData> = emptyList())
+/**
+ * Intentionally not annotated `@Immutable`: this is the item feed of a lazy layout and holds a
+ * nested collection (`projects -> last10Days`). Under strong skipping mode an unannotated parameter
+ * is compared with `===` in O(1); the annotation would force a deep `O(N*M)` `.equals()` on every
+ * recomposition of the feed.
+ */
+data class HomeState(val projects: List<ProjectListData> = emptyList())

@@ -29,12 +29,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,12 +57,12 @@ import shub39.momentum.R
 import shub39.momentum.core.data_classes.Day
 import shub39.momentum.core.data_classes.Theme
 import shub39.momentum.core.enums.AppTheme
-import shub39.momentum.data.getPlaceholder
+import shub39.momentum.data.placeholderPainter
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
 import shub39.momentum.presentation.shared.photoEdgeBlur
+import shub39.momentum.presentation.shared.rememberPhotoEdgeBlurSpec
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WeeklyHorizontalCalendar(
     onNavigateToCalendar: () -> Unit,
@@ -90,23 +90,30 @@ fun WeeklyHorizontalCalendar(
             )
         }
 
-        val today = LocalDate.now()
+        val today = remember { LocalDate.now() }
+        // Index the days once per data change: the previous code ran three linear scans per day
+        // cell over a list that grows by one entry every day.
+        val daysByDate = remember(days) { days.associateBy(Day::date) }
+        // Resolved once for the whole week strip instead of once per day cell.
+        val edgeBlurSpec = rememberPhotoEdgeBlurSpec(4.dp)
+        val fadeColor = colorScheme.secondaryContainer
+        val photoFade =
+            remember(fadeColor) { Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor) }
         WeekCalendar(
             state = weekState,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
             dayContent = { weekDay ->
+                val epochDay = weekDay.date.toEpochDay()
                 val possibleDay = weekDay.date <= today
-                val day = days.find { it.date == weekDay.date.toEpochDay() }
+                val day = daysByDate[epochDay]
 
                 Box(
                     modifier = Modifier.height(100.dp).fillMaxWidth().padding(2.dp),
                     contentAlignment = Alignment.BottomCenter,
                 ) {
                     day?.let { validDay ->
-                        val donePrevious =
-                            days.any { it.date == weekDay.date.minusDays(1).toEpochDay() }
-                        val doneAfter =
-                            days.any { it.date == weekDay.date.plusDays(1).toEpochDay() }
+                        val donePrevious = daysByDate.containsKey(epochDay - 1)
+                        val doneAfter = daysByDate.containsKey(epochDay + 1)
                         val dayShape =
                             when {
                                 donePrevious && doneAfter -> RoundedCornerShape(4.dp)
@@ -132,7 +139,7 @@ fun WeeklyHorizontalCalendar(
 
                         CoilImage(
                             imageModel = { validDay.image },
-                            previewPlaceholder = getPlaceholder(),
+                            previewPlaceholder = placeholderPainter,
                             failure = {
                                 Box(
                                     modifier =
@@ -147,20 +154,13 @@ fun WeeklyHorizontalCalendar(
                             modifier =
                                 Modifier.matchParentSize()
                                     .clip(dayShape)
-                                    .photoEdgeBlur(endRadius = 4.dp),
+                                    .photoEdgeBlur(edgeBlurSpec),
                         )
 
                         Box(
                             modifier =
                                 Modifier.matchParentSize()
-                                    .background(
-                                        brush =
-                                            Brush.verticalGradient(
-                                                0f to Color.Transparent,
-                                                1f to colorScheme.secondaryContainer,
-                                            ),
-                                        shape = dayShape,
-                                    )
+                                    .background(brush = photoFade, shape = dayShape)
                                     .clip(dayShape)
                         )
                     }

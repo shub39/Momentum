@@ -55,9 +55,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -91,7 +93,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import shub39.momentum.R
 import shub39.momentum.core.data_classes.Day
 import shub39.momentum.core.data_classes.Theme
@@ -103,6 +107,9 @@ import shub39.momentum.presentation.project.ui.component.ImageSourcePicker
 import shub39.momentum.presentation.shared.ExpressiveTopBar
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
+
+private val FullDateFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
 
 @Composable
 fun DayInfo(
@@ -118,6 +125,9 @@ fun DayInfo(
         remember(state.days, selectedDate, today) {
             dayInfoDateRange(days = state.days, selectedDate = selectedDate, today = today)
         }
+
+    // Index the days once per data change instead of scanning the list for every pager page.
+    val daysByDate = remember(state.days) { state.days.associateBy(Day::date) }
 
     val pagerState =
         key(range.first, range.last) {
@@ -137,6 +147,7 @@ fun DayInfo(
 
         DayInfoPage(
             selectedDate = date,
+            day = daysByDate[date],
             state = state,
             onAction = onAction,
             onNavigateBack = onNavigateBack,
@@ -160,12 +171,12 @@ internal fun dayInfoDateRange(days: List<Day>, selectedDate: Long, today: Long):
 private fun DayInfoPage(
     modifier: Modifier = Modifier,
     selectedDate: Long,
+    day: Day?,
     state: ProjectState,
     onAction: (ProjectAction) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToCamera: () -> Unit,
 ) {
-    val day = state.days.find { it.date == selectedDate }
     var imageFile: PlatformFile? by
         remember(day) { mutableStateOf(day?.let { PlatformFile(it.image) }) }
     var isFavorite by remember(day) { mutableStateOf(day?.isFavorite ?: false) }
@@ -252,8 +263,9 @@ private fun DayInfoContent(
                 title = {
                     Text(
                         text =
-                            LocalDate.ofEpochDay(selectedDate)
-                                .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
+                            remember(selectedDate) {
+                                LocalDate.ofEpochDay(selectedDate).format(FullDateFormatter)
+                            },
                         maxLines = 1,
                         fontFamily = flexFontRounded(),
                         modifier = Modifier.basicMarquee(),
@@ -333,7 +345,7 @@ private fun DayInfoContent(
         floatingActionButtonPosition = FabPosition.Center,
     ) { padding ->
         Column(
-            modifier = modifier.padding(padding).fillMaxSize(),
+            modifier = Modifier.padding(padding).fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -346,47 +358,69 @@ private fun DayInfoContent(
                         label = "faceZoom",
                     )
 
-                // original image
-                val originalBitmap =
-                    remember(imageFile) {
-                        val uri = imageFile.toAndroidUri()
+                // Invalidates composition only when the overlay actually appears, instead of on
+                // every frame of the 500 ms animation.
+                val showFaceOverlay by remember { computedStateOf { zoomProgress > 0.01f } }
 
-                        context.contentResolver.openInputStream(uri)?.use { stream ->
-                            BitmapFactory.decodeStream(stream)
-                        }
+                // Original image, decoded off the main thread. Decoding in a `remember` block ran
+                // on the composition thread and blocked the frame for a whole photo.
+                val originalBitmapState =
+                    produceState<Bitmap?>(initialValue = null, imageFile) {
+                        value =
+                            withContext(Dispatchers.IO) {
+                                runCatching {
+                                        val uri = imageFile.toAndroidUri()
+                                        context.contentResolver.openInputStream(uri)?.use { stream
+                                            ->
+                                            BitmapFactory.decodeStream(stream)
+                                        }
+                                    }
+                                    .getOrNull()
+                            }
                     }
+                val originalBitmap = originalBitmapState.value
 
-                // cropped image around the face
-                val croppedFaceBitmap =
-                    remember(imageFile, day?.faceData) {
-                        if (originalBitmap != null && day?.faceData.isValid()) {
-                            val faceData = day?.faceData!!
+                // Cropped image around the face, cropped off the main thread as well.
+                val croppedFaceBitmapState =
+                    produceState<Bitmap?>(initialValue = null, originalBitmap, day?.faceData) {
+                        val source = originalBitmap
+                        val faceData = day?.faceData
 
-                            val faceWidth = faceData.right - faceData.left
-                            val faceHeight = faceData.bottom - faceData.top
-                            val padding = (maxOf(faceWidth, faceHeight) * 0.5f).toInt()
-
-                            val cropLeft = (faceData.left - padding).coerceAtLeast(0)
-                            val cropTop = (faceData.top - padding).coerceAtLeast(0)
-                            val cropRight =
-                                (faceData.right + padding).coerceAtMost(originalBitmap.width)
-                            val cropBottom =
-                                (faceData.bottom + padding).coerceAtMost(originalBitmap.height)
-
-                            val cropWidth = cropRight - cropLeft
-                            val cropHeight = cropBottom - cropTop
-
-                            Bitmap.createBitmap(
-                                originalBitmap,
-                                cropLeft,
-                                cropTop,
-                                cropWidth,
-                                cropHeight,
-                            )
-                        } else {
-                            null
+                        if (source == null || faceData == null || !faceData.isValid()) {
+                            value = null
+                            return@produceState
                         }
+
+                        value =
+                            withContext(Dispatchers.Default) {
+                                val faceWidth = faceData.right - faceData.left
+                                val faceHeight = faceData.bottom - faceData.top
+                                val padding = (maxOf(faceWidth, faceHeight) * 0.5f).toInt()
+
+                                val cropLeft = (faceData.left - padding).coerceAtLeast(0)
+                                val cropTop = (faceData.top - padding).coerceAtLeast(0)
+                                val cropRight =
+                                    (faceData.right + padding).coerceAtMost(source.width)
+                                val cropBottom =
+                                    (faceData.bottom + padding).coerceAtMost(source.height)
+
+                                val cropWidth = cropRight - cropLeft
+                                val cropHeight = cropBottom - cropTop
+
+                                Bitmap.createBitmap(
+                                    source,
+                                    cropLeft,
+                                    cropTop,
+                                    cropWidth,
+                                    cropHeight,
+                                )
+                            }
                     }
+                val croppedFaceBitmap = croppedFaceBitmapState.value
+
+                // Remember the Compose wrapper instead of allocating one per recomposition.
+                val croppedFaceImage =
+                    remember(croppedFaceBitmap) { croppedFaceBitmap?.asImageBitmap() }
 
                 CoilImage(
                     imageModel = { imageFile.toAndroidUri() },
@@ -408,10 +442,14 @@ private fun DayInfoContent(
                             )
 
                             // Show cropped face with fade in
-                            if (croppedFaceBitmap != null && day?.faceData.isValid()) {
+                            if (
+                                croppedFaceBitmap != null &&
+                                    croppedFaceImage != null &&
+                                    day?.faceData.isValid()
+                            ) {
                                 Box(modifier = Modifier.fillMaxWidth()) {
                                     Image(
-                                        bitmap = croppedFaceBitmap.asImageBitmap(),
+                                        bitmap = croppedFaceImage,
                                         contentDescription = null,
                                         modifier =
                                             Modifier.fillMaxWidth().graphicsLayer {
@@ -421,7 +459,7 @@ private fun DayInfoContent(
                                     )
 
                                     // Draw bounding box
-                                    if (zoomProgress > 0.01f) {
+                                    if (showFaceOverlay) {
                                         val faceData = day?.faceData!!
 
                                         Canvas(modifier = Modifier.matchParentSize()) {

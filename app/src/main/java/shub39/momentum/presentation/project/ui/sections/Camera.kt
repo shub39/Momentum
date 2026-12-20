@@ -23,7 +23,6 @@ import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.SurfaceRequest
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -136,10 +136,6 @@ fun Camera(
                 )
             }
 
-            if (cameraOptions.showGuides) {
-                CameraGuides()
-            }
-
             if (cameraOptions.showLastImage && lastImage != null) {
                 CoilImage(
                     imageModel = { lastImage },
@@ -156,7 +152,13 @@ fun Camera(
                 )
             }
 
-            Box(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
+            // The guide grid is drawn by this node instead of adding a dedicated Canvas child.
+            Box(
+                modifier =
+                    Modifier.fillMaxSize()
+                        .then(if (cameraOptions.showGuides) Modifier.cameraGuides() else Modifier)
+                        .systemBarsPadding()
+            ) {
                 FilledTonalIconButton(
                     onClick = onNavigateBack,
                     modifier =
@@ -236,41 +238,21 @@ fun Camera(
         }
     }
 
-@Composable
-private fun CameraGuides() {
-    Canvas(modifier = Modifier.fillMaxSize()) {
+/** Static guide lines, drawn on an existing node and cached per size change. */
+private fun Modifier.cameraGuides(): Modifier = drawWithCache {
+    val color = Color.White.copy(alpha = 0.5f)
+    val strokeWidth = 1.dp.toPx()
+
+    onDrawBehind {
         val width = size.width
         val height = size.height
 
-        val color = Color.White.copy(alpha = 0.5f)
-        val strokeWidth = 1.dp.toPx()
-
         // Vertical lines
-        drawLine(
-            color = color,
-            start = Offset(width / 3, 0f),
-            end = Offset(width / 3, height),
-            strokeWidth = strokeWidth,
-        )
-        drawLine(
-            color = color,
-            start = Offset(2 * width / 3, 0f),
-            end = Offset(2 * width / 3, height),
-            strokeWidth = strokeWidth,
-        )
+        drawLine(color, Offset(width / 3, 0f), Offset(width / 3, height), strokeWidth)
+        drawLine(color, Offset(2 * width / 3, 0f), Offset(2 * width / 3, height), strokeWidth)
 
         // Horizontal lines
-        drawLine(
-            color = color,
-            start = Offset(0f, height / 3),
-            end = Offset(width, height / 3),
-            strokeWidth = strokeWidth,
-        )
-        drawLine(
-            color = color,
-            start = Offset(0f, 2 * height / 3),
-            end = Offset(width, 2 * height / 3),
-            strokeWidth = strokeWidth,
-        )
+        drawLine(color, Offset(0f, height / 3), Offset(width, height / 3), strokeWidth)
+        drawLine(color, Offset(0f, 2 * height / 3), Offset(width, 2 * height / 3), strokeWidth)
     }
 }

@@ -24,9 +24,7 @@ import shub39.momentum.core.interfaces.SettingsPrefs
 import shub39.momentum.presentation.onboarding.OnboardingAction
 
 @KoinViewModel
-class OnboardingViewModel(
-    private val datastore: SettingsPrefs,
-) : ViewModel() {
+class OnboardingViewModel(private val datastore: SettingsPrefs) : ViewModel() {
     fun onAction(action: OnboardingAction) =
         viewModelScope.launch {
             when (action) {

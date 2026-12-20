@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 // yeeted from dn0ne/lotus
 @Composable
@@ -40,14 +41,14 @@ fun SettingSlider(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    onValueChangeFinished: (() -> Unit)? = null,
     valueToShow: String? = null,
     @IntRange steps: Int = 0,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
 ) {
-    val sliderSlate = rememberSliderState(value = value, steps = steps, trackRange = valueRange)
+    val sliderState = rememberSliderState(value = value, steps = steps, trackRange = valueRange)
 
-    LaunchedEffect(value) { if (sliderSlate.value != value) sliderSlate.value = value }
+    // Re-sync only when the value changes from outside a drag (reset, database refresh).
+    LaunchedEffect(value) { if (sliderState.value != value) sliderState.value = value }
 
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -57,8 +58,9 @@ fun SettingSlider(
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
+            // Read the local slider state, so a drag only recomposes this text, never the caller.
             Text(
-                text = "${valueToShow ?: value.toInt()}",
+                text = valueToShow ?: sliderState.value.roundToInt().toString(),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -67,10 +69,10 @@ fun SettingSlider(
         Spacer(modifier = Modifier.height(4.dp))
 
         Slider(
-            state = sliderSlate,
+            state = sliderState,
             enabled = enabled,
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
+            onValueChange = { sliderState.value = it },
+            onValueChangeFinished = { onValueChange(sliderState.value) },
             modifier = Modifier.fillMaxWidth(),
         )
     }

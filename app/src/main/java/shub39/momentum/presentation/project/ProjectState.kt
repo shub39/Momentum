@@ -16,8 +16,6 @@
  */
 package shub39.momentum.presentation.project
 
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.Stable
 import shub39.momentum.core.data_classes.Day
 import shub39.momentum.core.data_classes.MontageConfig
 import shub39.momentum.core.data_classes.Project
@@ -31,8 +29,11 @@ sealed interface ScanState {
     data object Done : ScanState
 }
 
-@Stable
-@Immutable
+/**
+ * Intentionally not annotated `@Stable`/`@Immutable`: [days] grows by one entry per day and feeds
+ * the lazily laid out project screens. Under strong skipping mode the list is then compared with
+ * `===` in O(1) instead of a deep `O(N)` `.equals()` on every recomposition.
+ */
 data class ProjectState(
     val project: Project? = null,
     val days: List<Day> = emptyList(),

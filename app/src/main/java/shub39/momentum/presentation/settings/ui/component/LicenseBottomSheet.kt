@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
@@ -371,9 +371,13 @@ fun LicenseBottomSheet(modifier: Modifier = Modifier, onDismissRequest: () -> Un
                     modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                 )
             }
-            items(paragraphs) {
+            itemsIndexed(
+                items = paragraphs,
+                key = { index, _ -> index },
+                contentType = { _, _ -> "paragraph" },
+            ) { _, paragraph ->
                 Text(
-                    it,
+                    paragraph,
                     style = typography.bodyMedium,
                     modifier = Modifier.padding(vertical = 12.dp),
                 )

@@ -34,7 +34,6 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
@@ -54,7 +52,6 @@ import shub39.momentum.R
 import shub39.momentum.core.data_classes.PlayerAction
 import shub39.momentum.core.enums.VideoAction
 
-@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 fun VideoPlayer(
     exoPlayer: ExoPlayer,
@@ -63,20 +60,20 @@ fun VideoPlayer(
 ) {
     var isPlaying by remember { mutableStateOf(true) }
     var showControls by remember { mutableStateOf(false) }
-    var duration by remember { mutableLongStateOf(0L) }
-    var position by remember { mutableLongStateOf(0L) }
 
     val sliderState = rememberSliderState(value = 0f)
 
-    LaunchedEffect(position) { sliderState.value = position.toFloat() / duration.toFloat() }
-
-    // Update position periodically
+    // Drive the slider straight from the polling loop. Keeping the position in Composition state
+    // recomposed the whole player twice a second, and re-keying a LaunchedEffect on it cancelled
+    // and relaunched a coroutine on every tick.
     LaunchedEffect(exoPlayer) {
         delay(300.milliseconds)
         onPlayerAction(PlayerAction(action = VideoAction.PLAY))
         while (isActive) {
-            duration = exoPlayer.duration.coerceAtLeast(0L)
-            position = exoPlayer.currentPosition.coerceAtLeast(0L)
+            val total = exoPlayer.duration
+            if (total > 0) {
+                sliderState.value = (exoPlayer.currentPosition.toFloat() / total).coerceIn(0f, 1f)
+            }
             delay(500.milliseconds)
         }
     }
@@ -127,9 +124,16 @@ fun VideoPlayer(
                     state = sliderState,
                     onValueChange = { sliderValue ->
                         sliderState.value = sliderValue
-                        val newPosition = (sliderValue * duration).toLong()
-                        onPlayerAction(PlayerAction(action = VideoAction.SEEK, data = newPosition))
-                        position = newPosition
+
+                        val total = exoPlayer.duration
+                        if (total > 0) {
+                            onPlayerAction(
+                                PlayerAction(
+                                    action = VideoAction.SEEK,
+                                    data = (sliderValue * total).toLong(),
+                                )
+                            )
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )

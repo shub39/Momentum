@@ -32,7 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -75,7 +75,11 @@ fun PrivateAnimation() {
             painter = painterResource(R.drawable.lock),
             contentDescription = "Notification",
             modifier =
-                Modifier.size(notificationSize).align(Alignment.TopEnd).scale(notifScale.value),
+                Modifier.size(notificationSize).align(Alignment.TopEnd).graphicsLayer {
+                    val s = notifScale.value
+                    scaleX = s
+                    scaleY = s
+                },
             tint = MaterialTheme.colorScheme.error,
         )
     }

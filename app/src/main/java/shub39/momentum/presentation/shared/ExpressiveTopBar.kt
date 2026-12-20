@@ -31,6 +31,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -87,24 +88,31 @@ fun ExpressiveTopBar(
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
     contentPadding: PaddingValues = TopAppBarDefaults.ContentPadding,
 ) {
+    // This bar recomposes on every scroll frame, so its brush and colours must not be reallocated.
+    val useProgressiveBlur = progressiveBlurPossible() && LocalProgressiveBlurEnabled.current
+    val surface = colorScheme.surface
+    val gradient =
+        remember(surface, useProgressiveBlur) {
+            expressiveTopBarGradient(surface = surface, useProgressiveBlur = useProgressiveBlur)
+        }
+    val colors =
+        TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+        )
+
     val barModifier =
         if (maxWidth == null) {
-            modifier.background(brush = expressiveTopBarGradient())
+            modifier.background(brush = gradient)
         } else {
             modifier
                 .fillMaxWidth()
                 .wrapContentWidth(Alignment.CenterHorizontally)
                 .widthIn(max = maxWidth)
-                .background(brush = expressiveTopBarGradient())
+                .background(brush = gradient)
         }
 
     Column(modifier = barModifier) {
-        val colors =
-            TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent,
-            )
-
         when {
             style == ExpressiveTopBarStyle.LargeFlexible ->
                 LargeFlexibleTopAppBar(
@@ -158,27 +166,24 @@ private fun TitleWithSubtitle(
     }
 }
 
-@Composable
-private fun expressiveTopBarGradient(): Brush {
-    val useProgressiveBlur = progressiveBlurPossible() && LocalProgressiveBlurEnabled.current
-
-    return if (useProgressiveBlur) {
+/** Non-composable so the caller can cache the result instead of rebuilding it per frame. */
+private fun expressiveTopBarGradient(surface: Color, useProgressiveBlur: Boolean): Brush =
+    if (useProgressiveBlur) {
         // Content is faded out by the progressive blur, so the gradient only has to blend the bar
         // into the page.
         Brush.verticalGradient(
-            0f to colorScheme.surface,
-            0.5f to colorScheme.surface.copy(0.7f),
-            0.8f to colorScheme.surface.copy(0.5f),
-            1f to colorScheme.surface.copy(0f),
+            0f to surface,
+            0.5f to surface.copy(0.7f),
+            0.8f to surface.copy(0.5f),
+            1f to surface.copy(0f),
         )
     } else {
         // Without the blur the gradient is the only thing keeping the scrolling content from
         // colliding with the top bar, so it stays opaque for longer.
         Brush.verticalGradient(
-            0f to colorScheme.surface,
-            0.35f to colorScheme.surface.copy(0.98f),
-            0.7f to colorScheme.surface.copy(0.9f),
+            0f to surface,
+            0.35f to surface.copy(0.98f),
+            0.7f to surface.copy(0.9f),
             1f to Color.Transparent,
         )
     }
-}
