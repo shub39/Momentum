@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.9.3
+## 1.9.4
 - Miscellaneous Performance Fixes
 
 ## 1.9.2

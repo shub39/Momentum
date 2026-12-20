@@ -2,3 +2,5 @@
 -keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { *; }
 -keep class com.google.mediapipe.** { *; }
 -keep class com.google.common.flogger.** { *; }
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.room3.RoomDatabase { <init>(); }
