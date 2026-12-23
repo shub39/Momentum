@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.5
+- Removed Tracking Library
+
 ## 1.9.4
 - Miscellaneous Performance Fixes
 
