@@ -24,8 +24,8 @@ plugins {
 }
 
 val appName = "Momentum"
-val appVersionCode = 1940
-val appVersionName = "1.9.4"
+val appVersionCode = 1950
+val appVersionName = "1.9.5"
 val appNameSpace = "shub39.momentum"
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)

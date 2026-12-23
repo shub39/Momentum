@@ -1,6 +1,12 @@
 [
   {
-    "version": "1.9.3",
+    "version": "1.9.5",
+    "changes": [
+      "Removed Tracking Library"
+    ]
+  },
+  {
+    "version": "1.9.4",
     "changes": [
       "Miscellaneous Performance Fixes"
     ]
@@ -60,12 +66,6 @@
     "version": "1.7.2",
     "changes": [
       "Fixed color and orientation issues on some devices"
-    ]
-  },
-  {
-    "version": "1.7.1",
-    "changes": [
-      "Bug fixes and Performance improvements"
     ]
   }
 ]
