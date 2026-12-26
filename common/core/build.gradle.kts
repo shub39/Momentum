@@ -34,7 +34,18 @@ android {
     }
 }
 
-kotlin { compilerOptions { freeCompilerArgs.add("-Xcontext-sensitive-resolution") } }
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll(
+            "-Xreturn-value-checker=full",
+            "-Xexpect-actual-classes",
+            "-Xcontext-sensitive-resolution",
+            "-Xcompanion-blocks-and-extensions",
+            "-Xfull-value-classes",
+        )
+        optIn.addAll("ExperimentalStdlibApi")
+    }
+}
 
 dependencies {
     implementation(libs.androidx.ui)
