@@ -23,16 +23,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,13 +45,11 @@ import shub39.momentum.core.backup.ImportState
 import shub39.momentum.presentation.settings.SettingsAction
 import shub39.momentum.presentation.settings.SettingsState
 import shub39.momentum.presentation.shared.ExpressiveTopBar
-import shub39.momentum.presentation.shared.LazierColumn
-import shub39.momentum.presentation.shared.LazierDefaults
 import shub39.momentum.presentation.shared.endItemShape
 import shub39.momentum.presentation.shared.flexFontEmphasis
 import shub39.momentum.presentation.shared.leadingItemShape
 import shub39.momentum.presentation.shared.listItemColors
-import shub39.momentum.presentation.shared.rectListItemShapes
+import shub39.momentum.presentation.shared.pageContentPadding
 
 @Composable
 fun Backup(
@@ -75,11 +76,10 @@ fun Backup(
             )
         },
     ) { padding ->
-        LazierColumn(
+        LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = padding,
-            extraPadding = LazierDefaults.pagePadding(extraBottom = 44.dp),
+            contentPadding = pageContentPadding(padding, extraBottom = 44.dp),
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -92,7 +92,7 @@ fun Backup(
                                     contentDescription = null,
                                 )
                             },
-                            shapes = rectListItemShapes(),
+                            shapes = ListItemDefaults.shapes(shape = RectangleShape),
                             colors = listItemColors(),
                             supportingContent = {
                                 Text(
@@ -142,7 +142,7 @@ fun Backup(
                     Column(modifier = Modifier.clip(endItemShape())) {
                         ListItem(
                             colors = listItemColors(),
-                            shapes = rectListItemShapes(),
+                            shapes = ListItemDefaults.shapes(shape = RectangleShape),
                             leadingContent = {
                                 Icon(
                                     painter = painterResource(R.drawable.download),

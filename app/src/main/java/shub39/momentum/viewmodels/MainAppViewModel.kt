@@ -73,15 +73,6 @@ class MainAppViewModel(
                     }
                     .launchIn(this)
 
-                datastore
-                    .getProgressiveBlurFlow()
-                    .onEach { pref ->
-                        _state.update {
-                            it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
-                        }
-                    }
-                    .launchIn(this)
-
                 combine(
                         datastore.getPaletteStyle(),
                         datastore.getFontFlow(),

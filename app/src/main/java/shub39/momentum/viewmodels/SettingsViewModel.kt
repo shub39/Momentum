@@ -74,8 +74,6 @@ class SettingsViewModel(
 
                 is OnPaletteChange -> datastore.updatePaletteStyle(action.style)
 
-                is OnProgressiveBlurToggle -> datastore.updateProgressiveBlur(action.pref)
-
                 is OnSeedColorChange -> datastore.updateSeedColor(action.color)
 
                 is OnThemeSwitch -> datastore.updateAppThemePref(action.appTheme)
@@ -169,15 +167,6 @@ class SettingsViewModel(
                 .getAppThemePrefFlow()
                 .onEach { pref ->
                     _state.update { it.copy(theme = it.theme.copy(appTheme = pref)) }
-                }
-                .launchIn(this)
-
-            datastore
-                .getProgressiveBlurFlow()
-                .onEach { pref ->
-                    _state.update {
-                        it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
-                    }
                 }
                 .launchIn(this)
         }

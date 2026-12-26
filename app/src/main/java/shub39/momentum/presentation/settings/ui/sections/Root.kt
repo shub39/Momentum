@@ -18,10 +18,12 @@ package shub39.momentum.presentation.settings.ui.sections
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -30,6 +32,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -42,15 +45,13 @@ import shub39.momentum.core.data_classes.Theme
 import shub39.momentum.core.enums.AppTheme
 import shub39.momentum.presentation.shared.ExpressiveTopBar
 import shub39.momentum.presentation.shared.ExpressiveTopBarStyle
-import shub39.momentum.presentation.shared.LazierColumn
-import shub39.momentum.presentation.shared.LazierDefaults
 import shub39.momentum.presentation.shared.MomentumTheme
-import shub39.momentum.presentation.shared.PageFill
 import shub39.momentum.presentation.shared.detachedItemShape
 import shub39.momentum.presentation.shared.endItemShape
 import shub39.momentum.presentation.shared.flexFontEmphasis
 import shub39.momentum.presentation.shared.leadingItemShape
 import shub39.momentum.presentation.shared.listItemColors
+import shub39.momentum.presentation.shared.pageContentPadding
 
 @Composable
 fun Root(
@@ -64,7 +65,7 @@ fun Root(
     currentVersion: String,
     modifier: Modifier = Modifier,
 ) =
-    PageFill(modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
         Scaffold(
             modifier =
@@ -90,10 +91,9 @@ fun Root(
                 )
             },
         ) { paddingValues ->
-            LazierColumn(
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = paddingValues,
-                extraPadding = LazierDefaults.pagePadding(extraBottom = 44.dp),
+                contentPadding = pageContentPadding(paddingValues, extraBottom = 44.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // momentum pro

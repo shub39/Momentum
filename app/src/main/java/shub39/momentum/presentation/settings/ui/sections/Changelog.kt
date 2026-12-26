@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -39,8 +40,6 @@ import shub39.momentum.app.Changelog
 import shub39.momentum.app.VersionEntry
 import shub39.momentum.core.data_classes.Theme
 import shub39.momentum.presentation.shared.ExpressiveTopBar
-import shub39.momentum.presentation.shared.LazierColumn
-import shub39.momentum.presentation.shared.LazierDefaults
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.detachedItemShape
 import shub39.momentum.presentation.shared.endItemShape
@@ -49,6 +48,7 @@ import shub39.momentum.presentation.shared.flexFontRounded
 import shub39.momentum.presentation.shared.leadingItemShape
 import shub39.momentum.presentation.shared.listItemColors
 import shub39.momentum.presentation.shared.middleItemShape
+import shub39.momentum.presentation.shared.pageContentPadding
 
 @Composable
 fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onNavigateBack: () -> Unit) {
@@ -70,11 +70,10 @@ fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onNavigateBac
             )
         },
     ) { padding ->
-        LazierColumn(
+        LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(2.dp),
-            contentPadding = padding,
-            extraPadding = LazierDefaults.pagePadding(extraBottom = 44.dp),
+            contentPadding = pageContentPadding(padding, extraBottom = 44.dp),
         ) {
             changelog.forEach { versionEntry ->
                 item {

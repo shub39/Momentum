@@ -66,16 +66,10 @@ import shub39.momentum.core.enums.AppTheme
 import shub39.momentum.data.placeholderPainter
 import shub39.momentum.presentation.project.ProjectState
 import shub39.momentum.presentation.shared.ExpressiveTopBar
-import shub39.momentum.presentation.shared.LazierBlur
-import shub39.momentum.presentation.shared.LazierDefaults
-import shub39.momentum.presentation.shared.LazierDefaults.lazierEdgeBlur
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontEmphasis
 import shub39.momentum.presentation.shared.flexFontRounded
-import shub39.momentum.presentation.shared.photoBlur
-import shub39.momentum.presentation.shared.photoEdgeBlur
-import shub39.momentum.presentation.shared.rememberPhotoBlurRadius
-import shub39.momentum.presentation.shared.rememberPhotoEdgeBlurSpec
+import shub39.momentum.presentation.shared.pageContentPadding
 
 private val MonthYearFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM yyyy")
 
@@ -118,9 +112,6 @@ fun ProjectCalendar(
             remember(state.days) {
                 state.days.mapTo(HashSet()) { LocalDate.ofEpochDay(it.date).yearMonth }
             }
-        // Resolved once for the whole grid instead of once per month-date cell.
-        val photoBlurRadius = rememberPhotoBlurRadius(2.dp)
-        val edgeBlurSpec = rememberPhotoEdgeBlurSpec(2.dp)
         val fadeColor = colorScheme.secondaryContainer
         val photoFade =
             remember(fadeColor) { Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor) }
@@ -128,8 +119,8 @@ fun ProjectCalendar(
         VerticalCalendar(
             reverseLayout = true,
             state = calendarState,
-            contentPadding = LazierDefaults.contentPaddingWith(padding),
-            modifier = Modifier.fillMaxWidth().lazierEdgeBlur(LazierBlur.Top),
+            contentPadding = pageContentPadding(padding),
+            modifier = Modifier.fillMaxWidth(),
             monthHeader = { month ->
                 val days = monthsWithDays.count { it == month.yearMonth }
 
@@ -195,10 +186,7 @@ fun ProjectCalendar(
                                                     )
                                         )
                                     },
-                                    modifier =
-                                        Modifier.fillMaxSize()
-                                            .clip(CircleShape)
-                                            .photoBlur(photoBlurRadius),
+                                    modifier = Modifier.fillMaxSize().clip(CircleShape),
                                 )
 
                                 Box(
@@ -206,7 +194,6 @@ fun ProjectCalendar(
                                         Modifier.fillMaxSize()
                                             .background(brush = photoFade)
                                             .clip(CircleShape)
-                                            .photoEdgeBlur(edgeBlurSpec)
                                 )
                             }
                         }

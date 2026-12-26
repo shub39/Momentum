@@ -60,8 +60,6 @@ import shub39.momentum.core.enums.AppTheme
 import shub39.momentum.data.placeholderPainter
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
-import shub39.momentum.presentation.shared.photoEdgeBlur
-import shub39.momentum.presentation.shared.rememberPhotoEdgeBlurSpec
 
 @Composable
 fun WeeklyHorizontalCalendar(
@@ -94,8 +92,6 @@ fun WeeklyHorizontalCalendar(
         // Index the days once per data change: the previous code ran three linear scans per day
         // cell over a list that grows by one entry every day.
         val daysByDate = remember(days) { days.associateBy(Day::date) }
-        // Resolved once for the whole week strip instead of once per day cell.
-        val edgeBlurSpec = rememberPhotoEdgeBlurSpec(4.dp)
         val fadeColor = colorScheme.secondaryContainer
         val photoFade =
             remember(fadeColor) { Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor) }
@@ -151,10 +147,7 @@ fun WeeklyHorizontalCalendar(
                                             )
                                 )
                             },
-                            modifier =
-                                Modifier.matchParentSize()
-                                    .clip(dayShape)
-                                    .photoEdgeBlur(edgeBlurSpec),
+                            modifier = Modifier.matchParentSize().clip(dayShape),
                         )
 
                         Box(

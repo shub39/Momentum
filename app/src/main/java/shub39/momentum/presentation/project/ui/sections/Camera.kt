@@ -63,7 +63,6 @@ import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil3.CoilImage
 import shub39.momentum.R
 import shub39.momentum.core.data_classes.CameraOptions
-import shub39.momentum.presentation.shared.PageFill
 
 @SuppressLint("SourceLockedOrientationActivity")
 @Composable
@@ -78,7 +77,7 @@ fun Camera(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    PageFill(modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val context = LocalContext.current
         val view = LocalView.current
         var rotation by remember { mutableFloatStateOf(0f) }
