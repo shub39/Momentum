@@ -52,7 +52,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.time.Clock
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import shub39.momentum.R
 import shub39.momentum.core.data_classes.AlarmData
@@ -131,7 +131,7 @@ fun AlarmCard(
     }
 
     if (showDialog) {
-        val now = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        val now = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone())
         val timePickerState =
             rememberTimePickerState(initialHour = now.hour, initialMinute = now.minute)
 

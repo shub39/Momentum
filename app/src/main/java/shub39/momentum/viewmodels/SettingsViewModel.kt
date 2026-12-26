@@ -63,7 +63,7 @@ class SettingsViewModel(
                 initialValue = SettingsState(),
             )
 
-    fun onAction(action: SettingsAction) =
+    fun onAction(action: SettingsAction) {
         viewModelScope.launch {
             when (action) {
                 is OnAmoledSwitch -> datastore.updateAmoledPref(action.amoled)
@@ -121,6 +121,7 @@ class SettingsViewModel(
                 }
             }
         }
+    }
 
     private fun getChangeLogs() {
         viewModelScope.launch {
@@ -128,7 +129,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun observeDatastore() =
+    private fun observeDatastore() {
         viewModelScope.launch {
             datastore
                 .getAmoledPrefFlow()
@@ -170,4 +171,5 @@ class SettingsViewModel(
                 }
                 .launchIn(this)
         }
+    }
 }
