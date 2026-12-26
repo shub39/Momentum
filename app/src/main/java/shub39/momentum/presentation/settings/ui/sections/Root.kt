@@ -96,7 +96,6 @@ fun Root(
                 contentPadding = pageContentPadding(paddingValues, extraBottom = 44.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // momentum pro
                 item {
                     ListItem(
                         content = { Text(text = stringResource(R.string.pro)) },
@@ -120,7 +119,6 @@ fun Root(
                     )
                 }
 
-                // look and feel
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         ListItem(
@@ -173,7 +171,6 @@ fun Root(
                     }
                 }
 
-                // onboarding
                 item {
                     ListItem(
                         colors = listItemColors(),
@@ -202,7 +199,6 @@ fun Root(
 
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        // about
                         ListItem(
                             colors = listItemColors(),
                             leadingContent = {
@@ -225,7 +221,6 @@ fun Root(
                                 },
                         )
 
-                        // changelog
                         ListItem(
                             colors = listItemColors(),
                             content = { Text(text = stringResource(R.string.changelog)) },

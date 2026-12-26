@@ -78,6 +78,7 @@ fun ProjectCalendar(
     state: ProjectState,
     onNavigateBack: () -> Unit,
     onNavigateToDayInfo: (Long) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val calendarState =
         rememberCalendarState(
@@ -88,6 +89,7 @@ fun ProjectCalendar(
         )
 
     Scaffold(
+        modifier = modifier,
         topBar = {
             ExpressiveTopBar(
                 title = {
@@ -102,7 +104,7 @@ fun ProjectCalendar(
                     }
                 },
             )
-        }
+        },
     ) { padding ->
         val today = remember { LocalDate.now() }
         // Index the days once per data change instead of scanning the whole list for every

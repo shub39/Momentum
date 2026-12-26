@@ -63,8 +63,8 @@ import shub39.momentum.viewmodels.SettingsViewModel
 
 @Composable
 fun MomentumNavDisplay(
-    modifier: Modifier = Modifier,
     paywall: @Composable (Boolean, () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val mainVM = koinViewModel<MainAppViewModel>()
     val mainAppState by mainVM.state.collectAsStateWithLifecycle()

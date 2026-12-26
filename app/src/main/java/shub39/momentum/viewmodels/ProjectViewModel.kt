@@ -60,7 +60,6 @@ import shub39.momentum.presentation.project.ProjectAction
 import shub39.momentum.presentation.project.ProjectState
 import shub39.momentum.presentation.project.ScanState
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @KoinViewModel
 class ProjectViewModel(
     private val selection: ProjectSelection,
@@ -84,6 +83,7 @@ class ProjectViewModel(
     /** The only state without a persistent owner: in-flight montages and face scans. */
     private val ephemeral = MutableStateFlow(ProjectEphemeral())
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val content: Flow<ProjectContent> =
         selection.selectedProjectId.flatMapLatest { projectId ->
             if (projectId == null) {

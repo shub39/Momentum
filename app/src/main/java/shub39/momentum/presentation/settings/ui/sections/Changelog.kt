@@ -51,7 +51,7 @@ import shub39.momentum.presentation.shared.middleItemShape
 import shub39.momentum.presentation.shared.pageContentPadding
 
 @Composable
-fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onNavigateBack: () -> Unit) {
+fun Changelog(changelog: Changelog, onNavigateBack: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         topBar = {

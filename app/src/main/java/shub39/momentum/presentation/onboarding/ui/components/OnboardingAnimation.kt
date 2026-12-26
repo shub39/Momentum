@@ -37,48 +37,47 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
-import shub39.momentum.R
 
 @Composable
-fun CameraAnimation() {
+fun OnboardingAnimation(iconRes: Int, badgeRes: Int, modifier: Modifier = Modifier) {
     val iconSize = 100.dp
-    val notificationSize = 38.dp
+    val badgeSize = 38.dp
 
     val iconOffsetY = remember { Animatable(-200f) }
-    val notifScale = remember { Animatable(0f) }
+    val badgeScale = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
         iconOffsetY.animateTo(
             targetValue = 0f,
             animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing),
         )
-        delay(200)
-        notifScale.animateTo(
+        delay(200.milliseconds)
+        badgeScale.animateTo(
             targetValue = 1f,
             animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         )
     }
 
     Box(
-        modifier = Modifier.size(iconSize).offset { IntOffset(0, iconOffsetY.value.roundToInt()) },
+        modifier = modifier.size(iconSize).offset { IntOffset(0, iconOffsetY.value.roundToInt()) },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(R.drawable.camera),
-            contentDescription = "Camera",
+            painter = painterResource(iconRes),
+            contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             tint = MaterialTheme.colorScheme.primary,
         )
 
         Icon(
-            painter = painterResource(R.drawable.notification),
-            contentDescription = "Notification",
+            painter = painterResource(badgeRes),
+            contentDescription = null,
             modifier =
-                Modifier.size(notificationSize).align(Alignment.TopEnd).graphicsLayer {
-                    val s = notifScale.value
-                    scaleX = s
-                    scaleY = s
+                Modifier.size(badgeSize).align(Alignment.TopEnd).graphicsLayer {
+                    scaleX = badgeScale.value
+                    scaleY = badgeScale.value
                 },
             tint = MaterialTheme.colorScheme.error,
         )

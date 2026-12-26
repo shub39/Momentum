@@ -41,12 +41,16 @@ import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import shub39.momentum.R
 
-// Color picker used app wide
 @Composable
-fun ColorPickerDialog(initialColor: Color, onSelect: (Color) -> Unit, onDismiss: () -> Unit) {
+fun ColorPickerDialog(
+    initialColor: Color,
+    onSelect: (Color) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val controller = rememberColorPickerController()
 
-    MomentumDialog(onDismissRequest = onDismiss) {
+    MomentumDialog(onDismissRequest = onDismiss, modifier = modifier) {
         Column(
             modifier = Modifier.wrapContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -35,9 +35,9 @@ import androidx.compose.ui.unit.dp
 import shub39.momentum.R
 
 @Composable
-fun Empty(imageRes: Int = R.drawable.landscape) {
+fun Empty(modifier: Modifier = Modifier, imageRes: Int = R.drawable.landscape) {
     Column(
-        modifier = Modifier.padding(16.dp).fillMaxSize(),
+        modifier = modifier.padding(16.dp).fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

@@ -40,9 +40,9 @@ import shub39.momentum.R
 @Composable
 fun GritTimePicker(
     onDismissRequest: () -> Unit,
+    onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     state: TimePickerState = rememberTimePickerState(),
-    onConfirm: () -> Unit,
 ) {
     var timeInput by remember { mutableStateOf(false) }
 

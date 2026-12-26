@@ -127,7 +127,6 @@ fun LookAndFeel(
             contentPadding = pageContentPadding(padding, extraBottom = 44.dp),
         ) {
             item {
-                // appTheme picker
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Column(modifier = Modifier.clip(leadingItemShape())) {
                         ListItem(
@@ -197,7 +196,6 @@ fun LookAndFeel(
                         )
                     }
 
-                    // plus redirect
                     if (!isPlusUser) {
                         Box(
                             contentAlignment = Alignment.Center,
@@ -214,7 +212,6 @@ fun LookAndFeel(
                         }
                     }
 
-                    // font picker
                     Column(
                         modifier =
                             Modifier.clip(
@@ -310,7 +307,6 @@ fun LookAndFeel(
                             )
                         }
 
-                        // palette style picker
                         Column(modifier = Modifier.clip(endItemShape())) {
                             ListItem(
                                 content = { Text(text = stringResource(R.string.palette_style)) },
@@ -399,7 +395,6 @@ fun LookAndFeel(
         }
     }
 
-    // Seed color picker
     if (colorPickerDialog) {
         ColorPickerDialog(
             initialColor = state.theme.seedColor,

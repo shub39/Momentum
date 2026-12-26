@@ -16,35 +16,19 @@
  */
 package shub39.momentum.presentation.project.ui.component
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,30 +42,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 import shub39.momentum.R
 import shub39.momentum.core.data_classes.Day
 import shub39.momentum.core.data_classes.MontageConfig
-import shub39.momentum.core.enums.DateStyle
-import shub39.momentum.core.enums.Fonts
-import shub39.momentum.core.enums.VideoQuality
-import shub39.momentum.core.toFormatStyle
 import shub39.momentum.presentation.project.ProjectAction
 import shub39.momentum.presentation.project.ProjectState
 import shub39.momentum.presentation.shared.ColorPickerDialog
-import shub39.momentum.presentation.shared.ExpressiveSwitch
-import shub39.momentum.presentation.shared.ListSelect
-import shub39.momentum.presentation.shared.SettingSlider
-import shub39.momentum.presentation.shared.detachedItemShape
-import shub39.momentum.presentation.shared.endItemShape
 import shub39.momentum.presentation.shared.flexFontRounded
-import shub39.momentum.presentation.shared.leadingItemShape
-import shub39.momentum.presentation.shared.middleItemShape
-import shub39.momentum.presentation.toDisplayString
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MontageEditSheet(
     state: ProjectState,
@@ -144,396 +112,22 @@ fun MontageEditSheet(
             }
         }
 
-        LazyColumn(
+        MontageEditSheetContent(
+            state = state,
+            isPlusUser = isPlusUser,
+            onAction = onAction,
+            onNavigateToPaywall = onNavigateToPaywall,
+            onShowColorPicker = { showColorPicker = true },
             modifier =
                 modifier
                     .animateContentSize()
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .heightIn(max = 400.dp),
-            contentPadding = PaddingValues(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // frames per image slider
-            item {
-                Card(shape = leadingItemShape()) {
-                    SettingSlider(
-                        title = stringResource(R.string.frames_per_image),
-                        value = state.montageConfig.framesPerImage.toFloat(),
-                        onValueChange = {
-                            onAction(
-                                ProjectAction.OnEditMontageConfig(
-                                    state.montageConfig.copy(framesPerImage = it.roundToInt())
-                                )
-                            )
-                        },
-                        valueRange = 1f..10f,
-                        steps = 8,
-                        modifier = Modifier.padding(16.dp),
-                    )
-                }
-            }
-
-            // fps slider
-            item {
-                Card(shape = endItemShape()) {
-                    SettingSlider(
-                        title = stringResource(R.string.frames_per_sec),
-                        value = state.montageConfig.framesPerSecond,
-                        onValueChange = {
-                            onAction(
-                                ProjectAction.OnEditMontageConfig(
-                                    state.montageConfig.copy(framesPerSecond = it)
-                                )
-                            )
-                        },
-                        valueRange = 1f..10f,
-                        steps = 8,
-                        modifier = Modifier.padding(16.dp),
-                    )
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(16.dp)) }
-
-            // show date/ date style
-            item {
-                Card(shape = leadingItemShape()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.show_date),
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-
-                            ExpressiveSwitch(
-                                checked = state.montageConfig.showDate,
-                                onCheckedChange = {
-                                    onAction(
-                                        ProjectAction.OnEditMontageConfig(
-                                            state.montageConfig.copy(showDate = it)
-                                        )
-                                    )
-                                },
-                            )
-                        }
-
-                        AnimatedVisibility(visible = state.montageConfig.showDate) {
-                            // One formatter per style, built once instead of compiling a formatter
-                            // for every option on every recomposition.
-                            val dateFormatters = remember {
-                                DateStyle.entries.associateWith { style ->
-                                    DateTimeFormatter.ofLocalizedDate(style.toFormatStyle())
-                                }
-                            }
-                            val today = remember { LocalDate.now() }
-                            val dateLabels =
-                                remember(today, dateFormatters) {
-                                    DateStyle.entries.associateWith { style ->
-                                        today.format(dateFormatters.getValue(style))
-                                    }
-                                }
-
-                            ListSelect(
-                                title = null,
-                                modifier = Modifier.padding(top = 8.dp),
-                                options = DateStyle.entries.toList(),
-                                selected = state.montageConfig.dateStyle,
-                                onSelectedChange = {
-                                    onAction(
-                                        ProjectAction.OnEditMontageConfig(
-                                            state.montageConfig.copy(dateStyle = it)
-                                        )
-                                    )
-                                },
-                                labelProvider = { dateStyle ->
-                                    Text(text = dateLabels.getValue(dateStyle))
-                                },
-                            )
-                        }
-                    }
-                }
-            }
-
-            // show day message
-            item {
-                Card(shape = endItemShape()) {
-                    Row(
-                        modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.show_message),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-
-                        ExpressiveSwitch(
-                            checked = state.montageConfig.showMessage,
-                            onCheckedChange = {
-                                onAction(
-                                    ProjectAction.OnEditMontageConfig(
-                                        state.montageConfig.copy(showMessage = it)
-                                    )
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(16.dp)) }
-
-            // stabilize faces
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Card(
-                        shape =
-                            if (state.montageConfig.stabilizeFaces) {
-                                leadingItemShape()
-                            } else {
-                                detachedItemShape()
-                            }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.stabilize_faces),
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-
-                            ExpressiveSwitch(
-                                checked = state.montageConfig.stabilizeFaces,
-                                onCheckedChange = {
-                                    if (isPlusUser) {
-                                        onAction(
-                                            ProjectAction.OnEditMontageConfig(
-                                                state.montageConfig.copy(stabilizeFaces = it)
-                                            )
-                                        )
-                                    } else {
-                                        onNavigateToPaywall()
-                                    }
-                                },
-                            )
-                        }
-                    }
-
-                    AnimatedVisibility(
-                        visible = state.montageConfig.stabilizeFaces,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Card(shape = endItemShape()) {
-                            Row(
-                                modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.censor_faces),
-                                    style = MaterialTheme.typography.titleLarge,
-                                )
-
-                                ExpressiveSwitch(
-                                    checked = state.montageConfig.censorFaces,
-                                    enabled = state.montageConfig.stabilizeFaces,
-                                    onCheckedChange = {
-                                        if (isPlusUser) {
-                                            onAction(
-                                                ProjectAction.OnEditMontageConfig(
-                                                    state.montageConfig.copy(censorFaces = it)
-                                                )
-                                            )
-                                        } else {
-                                            onNavigateToPaywall()
-                                        }
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(16.dp)) }
-
-            if (!isPlusUser) {
-                item {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxWidth().height(100.dp),
-                    ) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = onNavigateToPaywall) {
-                            Text(text = stringResource(R.string.unlock_more_pro))
-                        }
-                    }
-                }
-            }
-
-            // video quality
-            item {
-                Card(shape = leadingItemShape()) {
-                    Row(
-                        modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.video_quality),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-
-                        Spacer(modifier = Modifier.size(44.dp))
-                    }
-
-                    Row(
-                        modifier =
-                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                                .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        ListSelect(
-                            title = null,
-                            options = VideoQuality.entries.toList(),
-                            selected = state.montageConfig.videoQuality,
-                            onSelectedChange = {
-                                onAction(
-                                    ProjectAction.OnEditMontageConfig(
-                                        state.montageConfig.copy(videoQuality = it)
-                                    )
-                                )
-                            },
-                            enabled = isPlusUser,
-                            labelProvider = { Text(text = it.name) },
-                        )
-                    }
-                }
-            }
-
-            // text font
-            item {
-                Card(shape = middleItemShape()) {
-                    Row(
-                        modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.video_font),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-
-                        Spacer(modifier = Modifier.size(44.dp))
-                    }
-
-                    FlowRow(
-                        modifier =
-                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                                .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        ListSelect(
-                            title = null,
-                            options = Fonts.entries.toList(),
-                            selected = state.montageConfig.font,
-                            onSelectedChange = {
-                                onAction(
-                                    ProjectAction.OnEditMontageConfig(
-                                        state.montageConfig.copy(font = it)
-                                    )
-                                )
-                            },
-                            enabled = isPlusUser,
-                            labelProvider = { Text(text = it.toDisplayString()) },
-                        )
-                    }
-                }
-            }
-
-            // show watermark
-            item {
-                Card(shape = middleItemShape()) {
-                    Row(
-                        modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.show_watermark),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-
-                        ExpressiveSwitch(
-                            checked = state.montageConfig.waterMark,
-                            enabled = isPlusUser,
-                            onCheckedChange = {
-                                if (isPlusUser) {
-                                    onAction(
-                                        ProjectAction.OnEditMontageConfig(
-                                            state.montageConfig.copy(waterMark = it)
-                                        )
-                                    )
-                                } else {
-                                    onNavigateToPaywall()
-                                }
-                            },
-                        )
-                    }
-                }
-            }
-
-            // set background color
-            item {
-                Card(shape = endItemShape()) {
-                    Row(
-                        modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.background_color),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-
-                        IconButton(
-                            onClick = {
-                                if (isPlusUser) {
-                                    showColorPicker = true
-                                } else {
-                                    onNavigateToPaywall()
-                                }
-                            },
-                            enabled = isPlusUser,
-                            colors =
-                                IconButtonDefaults.iconButtonColors(
-                                    containerColor = state.montageConfig.backgroundColor,
-                                    contentColor =
-                                        contentColorFor(state.montageConfig.backgroundColor),
-                                ),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.edit),
-                                contentDescription = "Pick color",
-                            )
-                        }
-                    }
-                }
-            }
-        }
+                    .clip(RoundedCornerShape(16.dp)),
+        )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview
 private fun Preview() {

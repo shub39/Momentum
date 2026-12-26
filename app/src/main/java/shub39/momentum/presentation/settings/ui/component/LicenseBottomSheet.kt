@@ -43,7 +43,7 @@ import shub39.momentum.presentation.shared.MomentumBottomSheet
 
 // yeeted from nsh07/Tomato
 @Composable
-fun LicenseBottomSheet(modifier: Modifier = Modifier, onDismissRequest: () -> Unit) {
+fun LicenseBottomSheet(onDismissRequest: () -> Unit, modifier: Modifier = Modifier) {
     val typography = MaterialTheme.typography
 
     val contentStyle =

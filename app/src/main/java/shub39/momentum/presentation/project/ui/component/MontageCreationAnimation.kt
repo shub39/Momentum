@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
@@ -65,7 +64,6 @@ import shub39.momentum.core.enums.AppTheme
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
     val infiniteTransition = rememberInfiniteTransition(label = "transfer")
@@ -93,7 +91,6 @@ fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
         derivedStateOf { if (travelProgress.value > 0.8f) 1.15f else 1f }
     }
 
-    // 🔥 Pulse triggers
     val sourcePulse by
         animateFloatAsState(
             targetValue = sourcePulseTarget.value,
@@ -158,14 +155,11 @@ fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
                 )
             }
 
-            // 🧱 Containers (Row now)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-
-                // ⬅️ SOURCE
                 Box(
                     modifier =
                         Modifier.graphicsLayer {
@@ -186,7 +180,6 @@ fun MontageCreationAnimation(progress: Float, modifier: Modifier = Modifier) {
                     )
                 }
 
-                // ➡️ TARGET
                 Box(
                     modifier =
                         Modifier.graphicsLayer {

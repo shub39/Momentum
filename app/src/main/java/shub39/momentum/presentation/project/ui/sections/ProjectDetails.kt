@@ -16,7 +16,6 @@
  */
 package shub39.momentum.presentation.project.ui.sections
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,14 +34,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +47,6 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MediumExtendedFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.material3.toShape
@@ -82,13 +78,11 @@ import shub39.momentum.core.enums.PaletteStyle
 import shub39.momentum.presentation.home.ui.sections.ProjectUpsertSheet
 import shub39.momentum.presentation.project.ProjectAction
 import shub39.momentum.presentation.project.ProjectState
-import shub39.momentum.presentation.project.ScanState
 import shub39.momentum.presentation.project.ui.component.AlarmCard
 import shub39.momentum.presentation.project.ui.component.FavDayCard
 import shub39.momentum.presentation.project.ui.component.WeeklyHorizontalCalendar
 import shub39.momentum.presentation.shared.ExpressiveTopBar
 import shub39.momentum.presentation.shared.ExpressiveTopBarStyle
-import shub39.momentum.presentation.shared.MomentumDialog
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontEmphasis
 import shub39.momentum.presentation.shared.flexFontRounded
@@ -102,8 +96,9 @@ fun ProjectDetails(
     onNavigateToMontage: () -> Unit,
     onNavigateToCalendar: () -> Unit,
     onNavigateToDayInfo: (Long) -> Unit,
+    modifier: Modifier = Modifier,
 ) =
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (state.project == null) {
             LoadingIndicator()
         } else {
@@ -208,7 +203,6 @@ fun ProjectDetails(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    // weekly horizontal calendar
                     item {
                         WeeklyHorizontalCalendar(
                             onNavigateToCalendar = onNavigateToCalendar,
@@ -226,7 +220,6 @@ fun ProjectDetails(
                         )
                     }
 
-                    // reminder options
                     item {
                         AlarmCard(
                             project = state.project,
@@ -241,7 +234,6 @@ fun ProjectDetails(
                         )
                     }
 
-                    // favorite days
                     if (favoriteDays.isEmpty()) {
                         item {
                             Column(
@@ -347,76 +339,11 @@ fun ProjectDetails(
             }
 
             if (showRescanDialog) {
-                MomentumDialog(
-                    onDismissRequest = {
-                        if (state.scanState !is ScanState.Processing) {
-                            showRescanDialog = false
-                        }
-                    }
-                ) {
-                    Column {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier.size(48.dp)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        shape = MaterialShapes.Pill.toShape(),
-                                    ),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.detect_face),
-                                contentDescription = null,
-                            )
-                        }
-
-                        Text(
-                            text = stringResource(R.string.rescan_faces),
-                            style =
-                                MaterialTheme.typography.headlineSmall.copy(
-                                    fontFamily = flexFontEmphasis()
-                                ),
-                        )
-
-                        Text(
-                            text = stringResource(R.string.rescan_faces_desc),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-
-                        AnimatedVisibility(visible = state.scanState is ScanState.Processing) {
-                            LinearWavyProgressIndicator(
-                                progress = {
-                                    (state.scanState as? ScanState.Processing)?.progress ?: 0f
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            TextButton(
-                                onClick = { onAction(ProjectAction.OnStartFaceScan) },
-                                enabled = state.scanState is ScanState.Idle,
-                            ) {
-                                Text(text = stringResource(R.string.start_scan))
-                            }
-
-                            Spacer(modifier = Modifier.widthIn(4.dp))
-
-                            Button(
-                                onClick = {
-                                    onAction(ProjectAction.OnResetScanState)
-                                    showRescanDialog = false
-                                },
-                                enabled = state.scanState is ScanState.Done,
-                            ) {
-                                Text(text = stringResource(R.string.done))
-                            }
-                        }
-                    }
-                }
+                RescanFacesDialog(
+                    scanState = state.scanState,
+                    onAction = onAction,
+                    onDismissRequest = { showRescanDialog = false },
+                )
             }
 
             if (showEditDialog) {
@@ -429,56 +356,14 @@ fun ProjectDetails(
             }
 
             if (showDeleteDialog) {
-                MomentumDialog(onDismissRequest = { showDeleteDialog = false }) {
-                    Column {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier.size(48.dp)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        shape = MaterialShapes.Pill.toShape(),
-                                    ),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.warning),
-                                contentDescription = "Caution",
-                            )
-                        }
-
-                        Text(
-                            text = stringResource(R.string.delete_project),
-                            style =
-                                MaterialTheme.typography.headlineSmall.copy(
-                                    fontFamily = flexFontEmphasis()
-                                ),
-                        )
-
-                        Text(
-                            text = stringResource(R.string.delete_project_caution),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            TextButton(onClick = { showDeleteDialog = false }) {
-                                Text(text = stringResource(R.string.cancel))
-                            }
-
-                            TextButton(
-                                onClick = {
-                                    onAction(ProjectAction.OnDeleteProject(state.project))
-                                    showDeleteDialog = false
-                                    onNavigateBack()
-                                }
-                            ) {
-                                Text(text = stringResource(R.string.delete))
-                            }
-                        }
-                    }
-                }
+                DeleteProjectDialog(
+                    onDelete = {
+                        onAction(ProjectAction.OnDeleteProject(state.project))
+                        showDeleteDialog = false
+                        onNavigateBack()
+                    },
+                    onDismissRequest = { showDeleteDialog = false },
+                )
             }
         }
     }

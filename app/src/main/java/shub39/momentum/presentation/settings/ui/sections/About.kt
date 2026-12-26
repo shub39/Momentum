@@ -169,7 +169,6 @@ private fun LazyListScope.engagementLinks(uriHandler: UriHandler) {
 private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) {
     item {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            // App card
             Card(shape = leadingItemShape()) {
                 Row(
                     modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -234,7 +233,6 @@ private fun LazyListScope.aboutApp(versionName: String, uriHandler: UriHandler) 
                 }
             }
 
-            // dev card
             Card(shape = endItemShape()) {
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
