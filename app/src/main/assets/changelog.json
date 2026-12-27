@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.9.6",
+    "changes": [
+      "Removed progressive blur it will be added again when it is stable to use",
+      "Redesigned the camera UI and added a flash option."
+    ]
+  },
+  {
     "version": "1.9.5",
     "changes": [
       "Removed Tracking Library"
@@ -60,12 +67,6 @@
     "changes": [
       "Added backup options",
       "Miscellaneous UI Improvements"
-    ]
-  },
-  {
-    "version": "1.7.2",
-    "changes": [
-      "Fixed color and orientation issues on some devices"
     ]
   }
 ]
