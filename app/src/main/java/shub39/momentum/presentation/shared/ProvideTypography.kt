@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -35,7 +34,6 @@ val TYPOGRAPHY = Typography()
  * scrolls, and a fresh [FontFamily] instance forced every dependent `Text` to re-run its text
  * layout, so the allocation and the identity both matter here.
  */
-@OptIn(ExperimentalTextApi::class)
 @Composable
 fun flexFontEmphasis(slant: Float = 0f): FontFamily =
     remember(slant) {
@@ -52,7 +50,6 @@ fun flexFontEmphasis(slant: Float = 0f): FontFamily =
         )
     }
 
-@OptIn(ExperimentalTextApi::class)
 @Composable
 fun flexFontRounded(): FontFamily = remember {
     FontFamily(

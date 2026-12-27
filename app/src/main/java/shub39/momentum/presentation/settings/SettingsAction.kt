@@ -37,6 +37,4 @@ sealed interface SettingsAction {
     data class OnMaterialThemeToggle(val pref: Boolean) : SettingsAction
 
     data class OnFontChange(val fonts: Fonts) : SettingsAction
-
-    data class OnProgressiveBlurToggle(val pref: Boolean) : SettingsAction
 }

@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.koin.core.annotation.KoinViewModel
+import shub39.momentum.core.data_classes.FlashMode
 
 @KoinViewModel
 class CameraViewModel : ViewModel() {
@@ -71,6 +72,15 @@ class CameraViewModel : ViewModel() {
 
     fun setCameraSelector(selector: CameraSelector) {
         _cameraSelector.value = selector
+    }
+
+    fun setFlashMode(mode: FlashMode) {
+        imageCapture.flashMode =
+            when (mode) {
+                FlashMode.OFF -> ImageCapture.FLASH_MODE_OFF
+                FlashMode.AUTO -> ImageCapture.FLASH_MODE_AUTO
+                FlashMode.ON -> ImageCapture.FLASH_MODE_ON
+            }
     }
 
     fun toggleCamera(): Boolean {

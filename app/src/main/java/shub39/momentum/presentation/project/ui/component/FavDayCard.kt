@@ -53,8 +53,6 @@ import shub39.momentum.core.data_classes.Day
 import shub39.momentum.data.placeholderPainter
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
-import shub39.momentum.presentation.shared.photoEdgeBlur
-import shub39.momentum.presentation.shared.rememberPhotoEdgeBlurSpec
 
 private val LongDateFormatter: DateTimeFormatter =
     DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
@@ -66,7 +64,6 @@ fun FavDayCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(16.dp),
 ) {
-    val edgeBlurSpec = rememberPhotoEdgeBlurSpec(2.dp)
     val fadeColor = colorScheme.tertiaryContainer
     val photoFade =
         remember(fadeColor) { Brush.verticalGradient(0f to Color.Transparent, 1f to fadeColor) }
@@ -93,8 +90,7 @@ fun FavDayCard(
                     )
                 },
                 previewPlaceholder = placeholderPainter,
-                modifier =
-                    Modifier.clip(shape).height(150.dp).fillMaxWidth().photoEdgeBlur(edgeBlurSpec),
+                modifier = Modifier.clip(shape).height(150.dp).fillMaxWidth(),
             )
 
             Box(modifier = Modifier.matchParentSize().background(brush = photoFade))

@@ -40,8 +40,4 @@ rootProject.name = "Momentum"
 
 include(":app")
 
-include(":common:core")
-
-include(":common:montage")
-
-include(":common:facedetection")
+include(":common:core", ":common:montage", ":common:facedetection")

@@ -37,20 +37,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import shub39.momentum.R
 import shub39.momentum.core.data_classes.Theme
 import shub39.momentum.core.enums.AppTheme
-import shub39.momentum.presentation.onboarding.ui.components.AutoAnimation
-import shub39.momentum.presentation.onboarding.ui.components.CameraAnimation
-import shub39.momentum.presentation.onboarding.ui.components.PrivateAnimation
+import shub39.momentum.presentation.onboarding.ui.components.OnboardingAnimation
 import shub39.momentum.presentation.shared.MomentumTheme
 import shub39.momentum.presentation.shared.flexFontRounded
 
 @Composable
-fun Onboarding(onAction: (OnboardingAction) -> Unit, onNavigateBack: () -> Unit) {
+fun Onboarding(
+    onAction: (OnboardingAction) -> Unit,
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState { 3 }
 
-    Scaffold { paddingValues ->
+    Scaffold(modifier = modifier) { paddingValues ->
         HorizontalPager(
             state = pagerState,
             pageSpacing = 32.dp,
@@ -67,7 +70,10 @@ fun Onboarding(onAction: (OnboardingAction) -> Unit, onNavigateBack: () -> Unit)
                 0 -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            CameraAnimation()
+                            OnboardingAnimation(
+                                iconRes = R.drawable.camera,
+                                badgeRes = R.drawable.notification,
+                            )
 
                             Spacer(modifier = Modifier.height(32.dp))
 
@@ -99,7 +105,10 @@ fun Onboarding(onAction: (OnboardingAction) -> Unit, onNavigateBack: () -> Unit)
                 1 -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            AutoAnimation()
+                            OnboardingAnimation(
+                                iconRes = R.drawable.image,
+                                badgeRes = R.drawable.check_circle,
+                            )
 
                             Spacer(modifier = Modifier.height(32.dp))
 
@@ -131,7 +140,10 @@ fun Onboarding(onAction: (OnboardingAction) -> Unit, onNavigateBack: () -> Unit)
                 else -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            PrivateAnimation()
+                            OnboardingAnimation(
+                                iconRes = R.drawable.camera_roll,
+                                badgeRes = R.drawable.lock,
+                            )
 
                             Spacer(modifier = Modifier.height(32.dp))
 

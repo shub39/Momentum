@@ -78,7 +78,6 @@ fun VideoPlayer(
         }
     }
 
-    // Auto-hide controls
     LaunchedEffect(showControls) {
         if (showControls) {
             delay(3000.milliseconds)

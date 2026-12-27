@@ -44,7 +44,7 @@ class HomeViewModel(
                 initialValue = HomeState(),
             )
 
-    fun onAction(action: HomeAction) =
+    fun onAction(action: HomeAction) {
         viewModelScope.launch {
             when (action) {
                 is OnChangeProject -> selection.selectProject(action.projectId)
@@ -56,4 +56,5 @@ class HomeViewModel(
                 }
             }
         }
+    }
 }

@@ -63,7 +63,7 @@ class SettingsViewModel(
                 initialValue = SettingsState(),
             )
 
-    fun onAction(action: SettingsAction) =
+    fun onAction(action: SettingsAction) {
         viewModelScope.launch {
             when (action) {
                 is OnAmoledSwitch -> datastore.updateAmoledPref(action.amoled)
@@ -73,8 +73,6 @@ class SettingsViewModel(
                 is OnMaterialThemeToggle -> datastore.updateMaterialTheme(action.pref)
 
                 is OnPaletteChange -> datastore.updatePaletteStyle(action.style)
-
-                is OnProgressiveBlurToggle -> datastore.updateProgressiveBlur(action.pref)
 
                 is OnSeedColorChange -> datastore.updateSeedColor(action.color)
 
@@ -123,6 +121,7 @@ class SettingsViewModel(
                 }
             }
         }
+    }
 
     private fun getChangeLogs() {
         viewModelScope.launch {
@@ -130,7 +129,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun observeDatastore() =
+    private fun observeDatastore() {
         viewModelScope.launch {
             datastore
                 .getAmoledPrefFlow()
@@ -171,14 +170,6 @@ class SettingsViewModel(
                     _state.update { it.copy(theme = it.theme.copy(appTheme = pref)) }
                 }
                 .launchIn(this)
-
-            datastore
-                .getProgressiveBlurFlow()
-                .onEach { pref ->
-                    _state.update {
-                        it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = pref))
-                    }
-                }
-                .launchIn(this)
         }
+    }
 }

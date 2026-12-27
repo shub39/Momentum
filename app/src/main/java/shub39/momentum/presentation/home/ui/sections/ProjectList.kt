@@ -17,9 +17,11 @@
 package shub39.momentum.presentation.home.ui.sections
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -59,11 +62,10 @@ import shub39.momentum.presentation.home.ui.component.Empty
 import shub39.momentum.presentation.home.ui.component.ProjectListItem
 import shub39.momentum.presentation.shared.ExpressiveTopBar
 import shub39.momentum.presentation.shared.ExpressiveTopBarStyle
-import shub39.momentum.presentation.shared.LazierColumn
 import shub39.momentum.presentation.shared.MomentumTheme
-import shub39.momentum.presentation.shared.PageFill
 import shub39.momentum.presentation.shared.flexFontEmphasis
 import shub39.momentum.presentation.shared.flexFontRounded
+import shub39.momentum.presentation.shared.pageContentPadding
 
 @Composable
 fun ProjectList(
@@ -123,9 +125,9 @@ fun ProjectList(
         },
     ) { padding ->
         if (state.projects.isNotEmpty()) {
-            LazierColumn(
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = padding,
+                contentPadding = pageContentPadding(padding),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 itemsIndexed(
@@ -164,7 +166,12 @@ fun ProjectList(
                 }
             }
         } else {
-            PageFill(Modifier.padding(padding)) { Empty() }
+            Box(
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Empty()
+            }
         }
     }
 }

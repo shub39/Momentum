@@ -16,12 +16,15 @@
  */
 package shub39.momentum.presentation.home
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,7 +38,6 @@ import shub39.momentum.core.enums.PaletteStyle
 import shub39.momentum.presentation.home.ui.sections.ProjectList
 import shub39.momentum.presentation.home.ui.sections.ProjectUpsertSheet
 import shub39.momentum.presentation.shared.MomentumTheme
-import shub39.momentum.presentation.shared.PageFill
 
 @Composable
 fun Home(
@@ -47,7 +49,7 @@ fun Home(
     onNavigateToPaywall: () -> Unit,
     modifier: Modifier = Modifier,
 ) =
-    PageFill(modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         var showProjectUpsertSheet by remember { mutableStateOf(false) }
 
         ProjectList(

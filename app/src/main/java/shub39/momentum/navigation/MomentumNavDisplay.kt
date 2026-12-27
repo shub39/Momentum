@@ -39,6 +39,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import shub39.momentum.app.MainAppState
 import shub39.momentum.core.data_classes.CameraOptions
 import shub39.momentum.core.data_classes.Day
+import shub39.momentum.core.data_classes.FlashMode
 import shub39.momentum.navigation.Routes.*
 import shub39.momentum.presentation.home.Home
 import shub39.momentum.presentation.onboarding.Onboarding
@@ -63,8 +64,8 @@ import shub39.momentum.viewmodels.SettingsViewModel
 
 @Composable
 fun MomentumNavDisplay(
-    modifier: Modifier = Modifier,
     paywall: @Composable (Boolean, () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val mainVM = koinViewModel<MainAppViewModel>()
     val mainAppState by mainVM.state.collectAsStateWithLifecycle()
@@ -215,6 +216,12 @@ private fun EntryProviderScope<Routes>.projectScreens(
             cameraViewModel.setCameraSelector(
                 if (cameraOptions.isFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA
                 else CameraSelector.DEFAULT_BACK_CAMERA
+            )
+        }
+
+        LaunchedEffect(cameraOptions.flashMode, cameraOptions.isFrontCamera) {
+            cameraViewModel.setFlashMode(
+                if (cameraOptions.isFrontCamera) FlashMode.OFF else cameraOptions.flashMode
             )
         }
 

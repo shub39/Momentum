@@ -43,10 +43,10 @@ import shub39.momentum.presentation.shared.leadingItemShape
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun ImageSourcePicker(
-    modifier: Modifier = Modifier,
     onOpenCamera: () -> Unit,
     onOpenGallery: () -> Unit,
     onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val cameraPermissionState =
         rememberPermissionState(Manifest.permission.CAMERA) { granted ->
@@ -76,9 +76,9 @@ fun ImageSourcePicker(
 
 @Composable
 private fun ImageSourcePickerContent(
-    modifier: Modifier = Modifier,
     onOpenGallery: () -> Unit,
     onOpenCamera: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         ListItem(

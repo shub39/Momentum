@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.6
+- Removed progressive blur it will be added again when it is stable to use
+- Redesigned the camera UI and added a flash option.
+
 ## 1.9.5
 - Removed Tracking Library
 

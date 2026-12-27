@@ -16,16 +16,11 @@
  */
 package shub39.momentum.core.data_classes
 
-import android.os.Build
-import androidx.annotation.ChecksSdkIntAtLeast
+import kotlinx.serialization.Serializable
 
-/**
- * Whether the progressive blurs of the app chrome and of the calendar photos are enabled before the
- * user has touched the preference.
- *
- * The effect stays off on Android 16 (API 36) and lower, where it is expensive to render on
- * anything but a flagship, and is enabled from Android 17 onwards.
- */
-@ChecksSdkIntAtLeast(api = Build.VERSION_CODES.CINNAMON_BUN)
-fun defaultProgressiveBlurEnabled(): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
+@Serializable
+enum class FlashMode {
+    OFF,
+    AUTO,
+    ON,
+}
