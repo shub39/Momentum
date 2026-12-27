@@ -21,7 +21,7 @@ I'll review your pull request as soon as possible. Thank you for your contributi
 ## Overview of modules
 * `:app` : The Android app, contains Compose UI.
 * `:common:core` : Contains core interfaces and models
-* `:common:facedetection:` : Wraps MLKIT's Face detection API
+* `:common:facedetection:` : Wraps Mediapipe for a Face detection API
 * `:common:montage:` : Contains Montage Maker implementation using Android Media APIs
 
 ## Compose Guidelines

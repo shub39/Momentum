@@ -81,7 +81,6 @@ internal fun MontageEditSheetContent(
             modifier
                 .animateContentSize()
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .heightIn(max = 400.dp),
         contentPadding = PaddingValues(vertical = 16.dp),
