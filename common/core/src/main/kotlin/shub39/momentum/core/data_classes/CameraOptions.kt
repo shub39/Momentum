@@ -23,4 +23,5 @@ data class CameraOptions(
     val showGuides: Boolean = false,
     val showLastImage: Boolean = true,
     val isFrontCamera: Boolean = false,
+    val flashMode: FlashMode = FlashMode.AUTO,
 )
